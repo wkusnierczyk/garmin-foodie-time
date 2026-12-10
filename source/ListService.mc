@@ -8,7 +8,8 @@ import Toybox.Lang;
 
 // The background service (design/DESIGN.md sections 3.2 and 4): every 5 minutes, the most often the system
 // allows, it asks for the list, checks it and stores it, and ends. Whatever goes wrong, the stored
-// list stays, with the reason beside it, and the face shows it as stale.
+// list stays, and the reason is stored beside it. Not when the system ends the service itself, after
+// 30 seconds or to free memory: then nothing is recorded, and only the list's age tells.
 (:background)
 class ListService extends System.ServiceDelegate {
 
@@ -45,7 +46,7 @@ class ListService extends System.ServiceDelegate {
     // What an answer does to the store. Everything it needs comes in, so that the tests run it.
     static function receive(store as VenueStore, code as Number, data as Object?, now as Number) as Void {
         if (code != 200) {
-            store.setFailure(code);
+            store.setFailure((code == 0) ? VenueStore.UNKNOWN : code);
             return;
         }
         var list = Venues.parse(data, now);

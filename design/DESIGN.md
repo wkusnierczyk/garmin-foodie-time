@@ -116,8 +116,8 @@ As JSON, an object with these members, every number a whole one:
 | `t` | the position fix, epoch seconds | not above 0, or more than 5 minutes ahead of the watch's clock |
 | `s` | the settings revision | missing |
 | `r` | the search radius, metres | not above 0 |
-| `n` | how many venues matched, those not sent included; optional | below the rows sent |
-| `l` | the venues, each `[category, name, rating × 10, reviews, distance, bearing]` | any row is not that |
+| `n` | how many venues matched, those not sent included; may be left out, but not null | below the rows sent |
+| `l` | the venues, each `[category, name, rating × 10, reviews, distance, bearing]` | any one venue has an empty name, a rating outside 0 to 50, reviews or a distance below 0, or a member missing |
 
 ```json
 {"v":1,"t":1796940000,"s":3,"r":400,"n":2,"l":[[1,"Ramen Kaze",47,902,99,210],[4,"Sauerteig & Co",48,520,157,153]]}

@@ -138,6 +138,32 @@ class VenueStoreTest {
         return true;
     }
 
+    // Too little memory for a list is recorded as that, and so is the end of it.
+    (:test)
+    static function aListThereWasNoRoomForIsAFailure(logger as Test.Logger) as Boolean {
+        var now = VenuesTest.NOW;
+        var shelf = new FakeShelf();
+        var store = new VenueStore(shelf);
+        shelf.freeBytes = VenueStore.MARGIN - 1;
+        ListService.receive(store, 200, VenuesTest.payload([VenuesTest.row()] as Array), now);
+        Test.assertEqual(names(store), "none");
+        Test.assertEqual(store.failure(), VenueStore.NO_MEMORY);
+        shelf.freeBytes = 100000;
+        shelf.shortAfter = shelf.writes + 2;
+        ListService.receive(store, 200, VenuesTest.payload([VenuesTest.row()] as Array), now);
+        Test.assertEqual(names(store), (now - 60) + ": Ramen Kaze");
+        Test.assertEqualMessage(store.failure(), 0, "memory short after the header: the failure still ends");
+        return true;
+    }
+
+    (:test)
+    static function anErrorWithoutANameIsAFailure(logger as Test.Logger) as Boolean {
+        var store = new VenueStore(new FakeShelf());
+        ListService.receive(store, 0, null, VenuesTest.NOW);
+        Test.assertEqual(store.failure(), VenueStore.UNKNOWN);
+        return true;
+    }
+
     (:test)
     static function anAnswerIsStoredOrItsFailureIs(logger as Test.Logger) as Boolean {
         var now = VenuesTest.NOW;

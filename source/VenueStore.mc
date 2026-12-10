@@ -38,13 +38,18 @@ class VenueStore {
     static const HEADER = "list";
     static const LAYOUT = 1;
     static const SETS = ["a", "b"] as Array<String>;
-    // Why the last fetch brought no list: a response code of makeWebRequest, or one of the two
+    // Why the last fetch brought no list: a response code of makeWebRequest, or one of those
     // below. 0, or no value, after one that did.
     static const FAILURE = "failure";
     static const MALFORMED = 1;
     static const NO_MEMORY = 2;
+    // makeWebRequest's own code for an error it cannot name is 0, which here means none.
+    static const UNKNOWN = 3;
     // No write with less memory free, in bytes: Heartrate Time's margin.
     static const MARGIN = 8192;
+    // The failure is one number, and has to be written when the list could not be: a margin of its
+    // own.
+    static const FAILURE_MARGIN = 2048;
 
     private var _shelf as Shelf;
 
@@ -63,11 +68,11 @@ class VenueStore {
         var count = list.venues.size();
         for (var i = 0; i < count; i++) {
             var v = list.venues[i];
-            if (!write(SETS[set] + i, [v.category, v.name, v.rating, v.reviews, v.distance, v.bearing])) {
+            if (!write(SETS[set] + i, [v.category, v.name, v.rating, v.reviews, v.distance, v.bearing], MARGIN)) {
                 return false;
             }
         }
-        return write(HEADER, [LAYOUT, set, list.time, list.revision, list.radius, list.total, count]);
+        return write(HEADER, [LAYOUT, set, list.time, list.revision, list.radius, list.total, count], MARGIN);
     }
 
     // The stored list, or null if there is none, or none this version can read.
@@ -90,7 +95,7 @@ class VenueStore {
     // Written only when it changes: most fetches end as the one before.
     function setFailure(code as Number) as Void {
         if (failure() != code) {
-            write(FAILURE, code);
+            write(FAILURE, code, FAILURE_MARGIN);
         }
     }
 
@@ -99,8 +104,8 @@ class VenueStore {
         return (code == null) ? 0 : code;
     }
 
-    private function write(key as String, value as Storage.ValueType) as Boolean {
-        if (_shelf.free() < MARGIN) {
+    private function write(key as String, value as Storage.ValueType, margin as Number) as Boolean {
+        if (_shelf.free() < margin) {
             return false;
         }
         _shelf.put(key, value);
