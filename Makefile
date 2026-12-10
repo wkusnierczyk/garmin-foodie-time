@@ -77,7 +77,7 @@ HEXDIGIT := [0123456789abcdef]
 HEX := $(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)
 define stamp
 @test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
-@test -n "$$APP_COMMIT" || { echo "No git commit to stamp into the About page: build from a git checkout."; exit 1; }
+@test -n "$$APP_COMMIT" || { echo "No git commit to stamp into the build: build from a git checkout."; exit 1; }
 @case "$$APP_COMMIT" in $(HEX) | $(HEX)-dirty) ;; *) \
   echo "APP_COMMIT must be seven hex digits, with -dirty or not, not \"$$APP_COMMIT\"."; exit 1 ;; esac
 @mkdir -p $(dir $(STAMP)) && printf '%s\n' \
