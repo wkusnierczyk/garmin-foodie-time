@@ -13,6 +13,7 @@ test_build-settings.json
 # The build stamps, which make writes before every build (STAMP in the Makefile).
 /lite/resources-stamp/
 /premium/resources-stamp/
+/dev/resources-stamp/
 
 # Python's bytecode caches.
 __pycache__/

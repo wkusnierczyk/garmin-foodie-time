@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Check the two edition manifests against each other and against their pinned ids.
+"""Check the manifests against each other and against their pinned ids.
 
-manifest.xml is Lite's and manifest-premium.xml is Premium's. Each edition's jungle names
+manifest.xml is Lite's, manifest-premium.xml Premium's and manifest-dev.xml the development
+build's. Each edition's jungle names
 one, because monkeyc will not set project.manifest twice in one build, so the product list,
 the API level and the rest exist twice. This is the check that the copies have not drifted:
 
@@ -12,7 +13,7 @@ the API level and the rest exist twice. This is the check that the copies have n
     (wkusnierczyk/garmin-heartrate-time#127);
   - the versions may differ: each edition gets a new version on its own terms;
   - nothing else may. The name is @Strings.AppName in both, and Premium's comes from
-    premium/resources-base;
+    premium/resources-base, as the development build's does from dev/resources-base;
   - each asks for exactly PERMISSIONS, so that one added or lost is a decision, not an accident.
 
 manifest.xml is the one to edit first; copy the change across. Pure Python, no SDK.
@@ -25,13 +26,15 @@ from manifest_id import application_id
 
 LITE = 'manifest.xml'
 PREMIUM = 'manifest-premium.xml'
+DEV = 'manifest-dev.xml'
 PINNED = {
     LITE: '3d3113b6-f5b5-41e3-b711-80ef95a7f732',
     PREMIUM: 'a72b40bc-e4b9-411a-849c-bbc6503ed28e',
+    DEV: '6bbce79e-e085-42e3-a903-a7794d0c5a8e',
 }
 # For the background service, which fetches the list (source/ListService.mc).
 PERMISSIONS = ['Background', 'Communications']
-JUNGLES = {'lite.jungle': LITE, 'premium.jungle': PREMIUM}
+JUNGLES = {'lite.jungle': LITE, 'premium.jungle': PREMIUM, 'dev.jungle': DEV}
 
 fail = []
 
@@ -63,11 +66,13 @@ for jungle, manifest in JUNGLES.items():
     named = re.findall(r'^\s*project\.manifest\s*=\s*(\S+)', open(jungle, encoding='utf-8').read(), re.M)
     ok(named == [manifest], f"{jungle} must name {manifest}" + ('' if named == [manifest] else f", not {named}"))
 
-lite, premium = shared(texts[LITE]), shared(texts[PREMIUM])
-ok(lite == premium, f"{PREMIUM} must match {LITE} in everything but id and version")
-if lite != premium:
-    sys.stdout.writelines(difflib.unified_diff(
-        lite.splitlines(keepends=True), premium.splitlines(keepends=True), fromfile=LITE, tofile=PREMIUM))
+lite = shared(texts[LITE])
+for path in (PREMIUM, DEV):
+    other = shared(texts[path])
+    ok(lite == other, f"{path} must match {LITE} in everything but id and version")
+    if lite != other:
+        sys.stdout.writelines(difflib.unified_diff(
+            lite.splitlines(keepends=True), other.splitlines(keepends=True), fromfile=LITE, tofile=path))
 
 print(f"\n{'ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'}\n")
 sys.exit(1 if fail else 0)

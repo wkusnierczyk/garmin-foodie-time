@@ -21,8 +21,21 @@ class App extends Application.AppBase {
         return [new Face()];
     }
 
+    (:store)
     function getServiceDelegate() as [System.ServiceDelegate] {
         return [new ListService()];
+    }
+
+    (:dev)
+    function getServiceDelegate() as [System.ServiceDelegate] {
+        return [new DevService()];
+    }
+
+    // The development build's menu; Lite and Premium have no settings on the watch, nor on the phone.
+    (:dev :typecheck(disableBackgroundCheck))
+    function getSettingsView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] or Null {
+        var menu = new DevMenu();
+        return [menu, new DevMenuDelegate(menu)];
     }
 
     // The service wrote, once for each value: the face reads the list again at its next update.

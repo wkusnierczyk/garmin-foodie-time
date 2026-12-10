@@ -1,7 +1,8 @@
 <resources xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
 
-    <!-- Lite's name. Premium overrides it from premium/resources-base; both manifests say
+    <!-- Lite's name. Premium overrides it from premium/resources-base, and the development
+         build from dev/resources-base; every manifest says
          @Strings.AppName. -->
     <string id="AppName">Foodie Time</string>
 

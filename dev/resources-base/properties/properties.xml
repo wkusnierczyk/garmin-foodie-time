@@ -1,0 +1,9 @@
+<properties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- The development menu's switches (dev/source/DevMenu.mc). -->
+    <property id="devPremium" type="boolean">true</property>
+    <property id="devList" type="number">0</property>
+    <property id="devFirst" type="number">0</property>
+
+</properties>

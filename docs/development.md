@@ -7,7 +7,7 @@ not process image for bitmap 'LauncherIcon'*.
 
 ```sh
 make help                        # every target and variable
-make build                       # FoodieTime.prg, Lite, for the epix Pro (Gen 2) 47 mm
+make build                       # FoodieTimeDev.prg, the development build, for the epix Pro (Gen 2) 47 mm
 make build EDITION=premium DEVICE=fenix7x
 make run                         # build and load into the simulator
 make test                        # the unit tests, in the simulator; one EDITION at a time
@@ -35,20 +35,39 @@ make run                         # then Simulation > Background Scheduled Event 
 Turn off *Settings > Use Device HTTPS Requirements* in the simulator first. With it on, the request
 reaches the server and the face still gets -1001, *a secure connection is required*.
 
+## The development build
+
+`make build` and `make sideload` make it without an `EDITION`. It is the same face, installed beside the
+store editions as *Foodie Time Dev*, with a menu on the watch (hold the menu button on the face list,
+*Customize*):
+
+| Row | Select |
+|:--|:--|
+| Edition | switches between Lite's face and Premium's |
+| List | steps through the phone's list and made-up ones, one for each state the face can show |
+| First venue | which made-up venue is the best match, so each kind's icon can be seen |
+| Fetches | how many fetches brought an answer since the count began; select starts it again |
+| Last fetch | when, and its response code (200 is an answer, -104 no phone, -1001 HTTPS demanded) |
+| Build | the version and the commit |
+
+It also writes a line a fetch, the time and the code, to `GARMIN/Apps/LOGS/FoodieTimeDev.TXT`, which
+`make sideload` creates: without the file the watch logs nothing.
+
 ## Editions
 
-One source tree builds two apps, each with its own manifest, application id and name.
+One source tree builds three apps, each with its own manifest, application id and name.
 
-| | Lite | Premium |
-|:--|:--|:--|
-| Jungles | `monkey.jungle;lite.jungle` | `monkey.jungle;premium.jungle` |
-| Manifest | `manifest.xml` | `manifest-premium.xml` |
-| Adds | | `premium/source`, `premium/resources-base` |
+| | Lite | Premium | Development |
+|:--|:--|:--|:--|
+| `EDITION` | `lite` | `premium` | `dev`, the default |
+| Jungles | `monkey.jungle;lite.jungle` | `monkey.jungle;premium.jungle` | `monkey.jungle;dev.jungle` |
+| Manifest | `manifest.xml` | `manifest-premium.xml` | `manifest-dev.xml` |
+| Adds | | `premium/source`, `premium/resources-base` | `dev/source`, `dev/resources-base`, `sample/` |
 
 `monkey.jungle` holds what they share and names no manifest, so it does not build alone. Code asks
 `Edition.isPremium()`. `make check-manifests` holds the manifests to their pinned ids and to each
-other, and `make check-lite` proves that Lite's release build does not depend on any Premium-only
-file.
+other, and `make check-store` proves that neither store edition's release build depends on a file that
+is not its own.
 
 ## Layout
 
@@ -57,7 +76,9 @@ file.
 | `design/` | the design, the browser demo, and the notes the spikes leave |
 | `source/` | the face; the arithmetic in `source/utils/`, its tests in `source/tests/` |
 | `premium/` | what only Premium has |
-| `capture/`, `sample/` | a fixed moment and made-up lists, for `make frames` alone |
+| `dev/` | what only the development build has |
+| `sample/` | made-up lists, for the development build and `make frames` |
+| `capture/` | a fixed moment, for `make frames` alone |
 | `fonts/` | the typeface and the font tools' configuration |
 | `resources/`, `resources-round-*/` | strings, properties, drawables, and the fonts for each screen |
 | `tools/` | the checks and generators `make` runs |

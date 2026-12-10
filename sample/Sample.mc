@@ -1,7 +1,8 @@
 import Toybox.Lang;
 
 
-// Made-up lists, for the builds that have no phone to ask: the capture build (graphics.jungle). The
+// Made-up lists, for the builds that may have no phone to ask: the development build (dev.jungle)
+// and the capture build (graphics.jungle). The
 // venues are the browser demo's, every one of them fictional, as the demo ranks them from its
 // first position. Never in Lite or Premium.
 module Sample {
