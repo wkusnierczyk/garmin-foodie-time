@@ -122,7 +122,7 @@ TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export fonts font-sources check-fonts frames check-burn-in icons check-icons \
-        check check-manifests check-store test-sideload \
+        check check-manifests check-store check-release test-release test-sideload \
         check-ttf2bmp check-garmin-font-scaler clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -348,6 +348,26 @@ check-store:
 	$(require_key)
 	@SDK_BIN="$(SDK_BIN)" DEV_KEY="$(DEV_KEY)" tools/check-store-invariant.sh $(DEVICE)
 
+## The release check-release checks: x.y.z, without the tag's v
+VERSION ?=
+ifneq ($(findstring environment,$(origin VERSION)),)
+  override VERSION :=
+endif
+
+# What the release workflow checks first, before the tag: the manifests, CHANGELOG.md and the store's
+# texts.
+## Check that the repository is ready for the tag v<VERSION>, and print its notes [VERSION]
+check-release:
+	@test -n "$(VERSION)" || { echo "Name the release:  make check-release VERSION=x.y.z"; exit 1; }
+	@python3 tools/release-notes.py "v$(VERSION)"
+
+# The release workflow runs on tags alone, so no pull request exercises its check: its refusals are
+# tested here, on made-up trees.
+## Test the refusals of the release check
+test-release:
+	@echo "Testing the release check..."
+	@python3 tools/test-release-notes.py
+
 ## Test the device log step of tools/sideload.sh against a made-up watch
 test-sideload:
 	@echo "Testing the device log step of sideload..."
@@ -355,7 +375,7 @@ test-sideload:
 
 # Every check that needs no SDK, so it runs on a bare clone.
 ## Run the consistency checks: the manifests, the fonts, the tests of the tools, and the help
-check: check-manifests check-fonts test-sideload check-help
+check: check-manifests check-fonts test-release test-sideload check-help
 
 ## Remove build output
 clean:

@@ -96,3 +96,15 @@ them on the other screen. It needs Docker, the tester image (private, `docker lo
 `GRAPHICS_VENV`. `make check-burn-in` draws a day of the always-on face from its own fonts, checks the
 drawing against such a frame, and holds it to the burn-in protector's limits: a tenth of the screen, and
 3 minutes a pixel.
+
+## CI and releases
+
+Every pull request and every push to `main` or a `dev-*` branch runs `make check` and the icon check,
+builds the three editions for both watches, exports the two store bundles and runs the unit tests in
+the simulator (`.github/workflows/build.yml`). The container is our private tester image: its package
+has to grant this repository read access.
+
+A `v*` tag on `main` becomes a draft GitHub release with the two signed bundles
+(`.github/workflows/release.yml`). `make check-release VERSION=x.y.z` says what is missing first. Before
+the first tag, the repository needs an environment named `release`, admitting `v*` tags alone, with the
+secret `DEVELOPER_KEY`: `base64` of the developer key's DER file, as one string.

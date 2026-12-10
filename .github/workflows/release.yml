@@ -1,0 +1,237 @@
+# The release: a v* tag push becomes a draft GitHub release with the signed store bundle of each
+# released edition attached. From Heartrate Time's. It is the only place the real developer key is
+# used: the store knows an app by the key it was signed with, so a release cannot use CI's throwaway.
+#
+# The released editions are the ones tools/release-notes.py lists, Lite and Premium, each at its own
+# manifest's version. The development build has no entry there, make export refuses it, and the draft
+# release job refuses any bundle the list does not name.
+#
+# Three things keep the key away from everything but a release:
+#
+#   - the trigger: v* tag pushes and nothing else, so no one else's branch reaches the job;
+#   - the environment: DEVELOPER_KEY lives in the `release` environment, whose only deployment rule
+#     has to admit v* tags alone, so GitHub refuses it to a job on any other ref;
+#   - who can push a v* tag, which is who can sign a release. Before adding a collaborator, add a
+#     tag ruleset restricting v*.
+#
+# What the owner sets up before the first tag is in docs/development.md, "Releases". Every action is
+# pinned to a commit SHA, the same as build.yml's. Uploading to the Connect IQ store stays manual: its
+# first step publishes, and uses the version number up.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+# Read-only by default. The bundle job adds pulling the private tester image, and
+# the one job that creates the release widens it for itself.
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: version check
+    runs-on: ubuntu-latest
+    outputs:
+      bundles: ${{ steps.check.outputs.bundles }}
+    steps:
+      # No lfs: true here: this job reads the manifests, CHANGELOG.md and the
+      # plain-text store/ files and compiles nothing. The full history, to check
+      # where the tag points.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # A release is main's head after the owner fast-forwards main to the release
+      # branch (playbook/release.md, The release branch), so the tagged commit must
+      # be on main. A tag on dev-<version> before the fast-forward, or on any other
+      # commit, would sign a bundle of a commit main does not have.
+      - name: Check the tag is on main
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
+            echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) is not on main. Fast-forward main to the release branch, then tag main's head."
+            exit 1; }
+
+      # Before the container is even pulled. A tag is a name someone typed, and
+      # nothing about `git tag` consults the manifest or CHANGELOG.md, while a
+      # version number, once used in the store, cannot be used again.
+      # tools/release-notes.py refuses unless no released edition's manifest is
+      # ahead of the tag, CHANGELOG.md has a dated section for it, and each
+      # store/<edition>/ has the description and, for a new version, its What's
+      # New. It writes that section as the notes, with the list of bundles at the
+      # end, and gives the bundle job's matrix: one entry per released edition,
+      # with its manifest's version. Pure Python, seconds. The same check, before
+      # there is a tag: make check-release VERSION=x.y.z.
+      - name: Check the tag against the manifests, CHANGELOG.md and the store texts
+        id: check
+        run: |
+          tools/release-notes.py "$GITHUB_REF_NAME" -o notes.md -b bundles.json
+          echo "bundles=$(cat bundles.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: release-notes
+          path: notes.md
+
+  bundle:
+    name: signed bundle (${{ matrix.edition }} ${{ matrix.version }})
+    needs: version
+    runs-on: ubuntu-latest
+    # One entry per released edition (Lite and Premium), from tools/release-notes.py:
+    # each edition's bundle goes through the same steps, with the same key and the
+    # same checks. fail-fast stays on: a release with one bundle missing is no
+    # release, and the draft release job needs every one.
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.version.outputs.bundles) }}
+    # Job-level permissions replace the workflow's, so contents: read is restated.
+    permissions:
+      contents: read
+      packages: read
+    # The gate. Everything about this job that touches the key depends on this
+    # one line; see the note at the top.
+    environment: release
+    container:
+      # Our private tester image (SDK and device definitions), by digest, with the
+      # run's own credentials (packages: read above, and the package's grant to
+      # this repository). The same digest as the CI workflow's (build.yml).
+      # Bump them together: a release built in a different image from the one CI
+      # proved the commit in is not the thing that was proved.
+      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:43c0f915cf5dbb721c87dabf36bcb0109ce33d42414e05c9472b53bc0b14914e  # 9.3.0-2026-11-16
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      # What the image lacks. Before the checkout: with lfs: true it needs git-lfs.
+      - name: Install make, git, git-lfs and python3
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends make git git-lfs python3
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          lfs: true
+
+      # The secret holds the DER key base64-encoded, because a GitHub secret is
+      # text and the key is binary. Decoded to a file because -y takes a path.
+      #
+      # The openssl check says which of the two usual mistakes it was -- the PEM
+      # instead of the DER, or the DER without the base64 wrapper -- which monkeyc
+      # would report as a stack trace that mentions neither. Its output goes to
+      # /dev/null; no key material is printed either way. The decoding has its own
+      # message: GNU base64 exits non-zero on text that is not base64, which would
+      # otherwise stop the step before the explanation below it.
+      - name: Write the developer key
+        env:
+          DEVELOPER_KEY: ${{ secrets.DEVELOPER_KEY }}
+        run: |
+          test -n "$DEVELOPER_KEY" || {
+            echo "::error::DEVELOPER_KEY is empty. See \"Releases\" in docs/development.md."; exit 1; }
+          printf '%s' "$DEVELOPER_KEY" | base64 -d > /tmp/developer_key || {
+            rm -f /tmp/developer_key
+            echo "::error::DEVELOPER_KEY is not base64."
+            echo "::error::Store base64 of developer_key, the DER file, as one string."; exit 1; }
+          chmod 600 /tmp/developer_key
+          openssl pkcs8 -inform DER -nocrypt -in /tmp/developer_key -out /dev/null || {
+            echo "::error::DEVELOPER_KEY did not decode to a DER PKCS#8 private key."
+            echo "::error::Store base64 of developer_key, not developer_key.pem."; exit 1; }
+
+      # The same make export a developer runs before an upload: one signed .iq
+      # covering every product the edition's manifest names, named by the
+      # manifest's version, FoodieTime-0.1.0.iq. The name is checked against the
+      # app and version the version check read for that edition, so a mismatch
+      # fails the job rather than attaching a misnamed bundle. HOME, because the image keeps the device
+      # definitions in root's home while a container job runs with
+      # HOME=/github/home, and monkeyc finds them by expanding ~.
+      #
+      # The bundle carries the build stamp make export writes: it
+      # must be this release's version and the tagged commit, without -dirty, never
+      # the Unknown fallbacks.
+      - name: Export the store bundle
+        shell: bash
+        env:
+          HOME: /root
+          EDITION: ${{ matrix.edition }}
+          BUNDLE_APP: ${{ matrix.app }}
+          BUNDLE_VERSION: ${{ matrix.version }}
+        run: |
+          rm -rf "$EDITION/resources-stamp"
+          make export EDITION="$EDITION" SDK_BIN=/connectiq/bin DEV_KEY=/tmp/developer_key
+          ls -l "export/$BUNDLE_APP-$BUNDLE_VERSION.iq"
+          commit=$(git -c safe.directory="$PWD" rev-parse HEAD | cut -c1-7)
+          stamp="$EDITION/resources-stamp/strings/stamp.xml"
+          grep -qxF "    <string id=\"AppVersion\">$BUNDLE_VERSION</string>" "$stamp" &&
+            grep -qxF "    <string id=\"AppCommit\">$commit</string>" "$stamp" || {
+            echo "::error::make export did not stamp version $BUNDLE_VERSION and commit $commit"
+            cat "$stamp" || true; exit 1; }
+
+      # if: always(), so a failed export does not leave the key behind for
+      # whatever steps this job grows later. The container goes away with the job
+      # regardless; this guards against the next step added above the upload.
+      - name: Remove the developer key
+        if: always()
+        run: rm -f /tmp/developer_key
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: store-bundle-${{ matrix.edition }}
+          path: export/FoodieTime*-*.iq
+          if-no-files-found: error
+
+  release:
+    name: draft release
+    needs: [version, bundle]
+    runs-on: ubuntu-latest
+    # The only job that writes anything, and the only one that widens the
+    # workflow's default. It never sees the signing key: it attaches a file the
+    # previous job signed.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      # Exactly the bundles the version check listed, one per released edition at its
+      # manifest's version, and nothing else: a missing edition, a bundle under
+      # another version, or anything of the development build (FoodieTimeDev-*)
+      # stops the release before it is created. The glob below would attach all of
+      # them without a word.
+      - name: Check the bundles are the released editions'
+        shell: bash
+        env:
+          BUNDLES: ${{ needs.version.outputs.bundles }}
+        run: |
+          expected=$(printf '%s' "$BUNDLES" | jq -r '.[] | "\(.app)-\(.version).iq"' | sort)
+          found=$(cd artifacts && { ls -1 -- *.iq 2>/dev/null || true; } | sort)
+          echo "Expected:"; echo "$expected"; echo "Found:"; echo "$found"
+          test -n "$expected" && test "$expected" = "$found" || {
+            echo "::error::the bundles found are not exactly the ones expected, one per released edition"
+            exit 1; }
+
+      # Refuse rather than clobber: upload --clobber would overwrite a release
+      # that may already be published. Deleting an unwanted draft is one click,
+      # and the caller's decision.
+      #
+      # GH_REPO, because this job does not check the repository out, and gh
+      # resolves its repository from --repo, then GH_REPO, then the git remote --
+      # never GITHUB_REPOSITORY. Without it every gh release call here dies with
+      # "failed to determine base repo" (wkusnierczyk/garmin-matrix-time#110).
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "::error::a release already exists for $GITHUB_REF_NAME."
+            echo "::error::Delete it if it is an unwanted draft, then re-run this workflow."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            --draft \
+            --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file artifacts/notes.md \
+            artifacts/FoodieTime*-*.iq
+          echo "Draft release $GITHUB_REF_NAME created. Review the notes and publish it."
