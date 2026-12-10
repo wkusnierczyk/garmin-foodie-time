@@ -1,0 +1,14 @@
+# Lite, the free edition. Layered over monkey.jungle, and always last:
+#
+#   monkeyc -f "monkey.jungle;lite.jungle" ...
+
+project.manifest = manifest.xml
+
+# APPEND the exclusion, never replace the list. A declaration annotated (:premium) exists in
+# Premium's build alone.
+base.excludeAnnotations = $(base.excludeAnnotations);premium
+
+# The build stamp the About page shows: the version and the commit, which make writes before
+# every build (STAMP in the Makefile). Last, so that it replaces the fallbacks in
+# resources/strings. Gitignored; monkeyc skips a resource path that does not exist.
+base.resourcePath = $(base.resourcePath);lite/resources-stamp

@@ -7,7 +7,8 @@ follow it, starting with `new-face.md`, read in full.
 ## What this is
 
 A watch face showing the ratings of nearby venues, fed by a companion phone app. Read
-[DESIGN.md](DESIGN.md) in full before any work. State: design phase, browser demo, no code.
+[design/DESIGN.md](design/DESIGN.md) in full before any work. State: the repository is scaffolded with
+Lite and Premium; the work is tracked in its issues, on the *Foodie Time* board (#59).
 
 ## Order of work
 

@@ -1,0 +1,16 @@
+<resources>
+
+    <!-- garmin-font-scaler's configuration (make fonts), on no resource path: stroke is the
+         scaler's attribute, not Connect IQ's. The sizes are those at the reference resolution,
+         416 x 416 (resolutions.json), and the others are derived from them; make check-fonts holds
+         them to the demo's 64 on a 280 px screen. See docs/fonts.md. -->
+    <fonts>
+        <font id="Time" filename="BarlowCondensed-SemiBold-95.fnt" antialias="true" />
+        <!-- Always-on's time: the same digits, hollow, so that few pixels are lit. -->
+        <font id="TimeHollow" filename="BarlowCondensed-SemiBold-95.fnt" stroke="2" antialias="true" />
+    </fonts>
+
+    <jsonData id="FontCharsets" filename="charsets.json"/>
+    <jsonData id="ScreenResolutions" filename="resolutions.json" />
+
+</resources>
