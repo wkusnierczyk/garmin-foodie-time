@@ -14,6 +14,6 @@ base.sourcePath = $(base.sourcePath);premium/source
 # Appended, and this jungle last, for the reason lite.jungle gives.
 base.excludeAnnotations = $(base.excludeAnnotations);lite
 
-# Premium's own resources: its name, its settings' properties and the phone's settings screen.
+# Premium's own resources: its name.
 # Then the build stamp, as in lite.jungle.
 base.resourcePath = $(base.resourcePath);premium/resources-base;premium/resources-stamp

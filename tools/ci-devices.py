@@ -7,7 +7,7 @@ compiler sees the same sources, the same bitmaps and the same layout; one produc
 per family is the smallest set that still compiles every resolution and shape the
 face ships. Copied from Climber Time (wkusnierczyk/garmin-climber-time#5, there from
 wkusnierczyk/garmin-matrix-time#102), for the build job in .github/workflows/build.yml
-(wkusnierczyk/garmin-heartrate-time#11). The three editions share the set: tools/check-manifests.py holds the three
+(wkusnierczyk/garmin-heartrate-time#11). The editions share the set: tools/check-manifests.py holds the two
 manifests to one product list, so manifest.xml's is every edition's.
 
 Families come from the SDK's own device definitions rather than from the

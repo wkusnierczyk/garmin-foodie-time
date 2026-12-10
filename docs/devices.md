@@ -10,4 +10,5 @@ Connect IQ 5.2, the manifests' `minApiLevel`.
 
 The list widens after the first version. A new product needs its line in both manifests
 (`make check-manifests`), its definition from the SDK manager, and, if its screen is new, a target in
-`fonts/resolutions.json` and `make fonts`: a screen without fonts does not build.
+`fonts/resolutions.json` and `make fonts` (`make check-fonts` refuses a product whose screen has no
+fonts).

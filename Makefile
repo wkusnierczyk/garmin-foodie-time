@@ -56,8 +56,8 @@ EXPORT = $(EXPORT_DIR)/$(APP)-$(APP_VERSION).iq
 # monkeyc names the .prg files inside a bundle after the bundle, so it is built as <app>.iq
 # here and renamed after.
 EXPORT_STAGE = $(EXPORT_DIR)/.stage/$(APP)
-# The About page shows the version installed on the watch and the commit it was built from, and
-# an app can read neither for itself. So every build first writes both into a string resource,
+# An app cannot read its own version, nor the commit it was built from, and nothing shows them yet;
+# the strings are there so that a build can say which it is. So every build first writes both into a string resource,
 # which the edition's jungle puts after the fallbacks in resources/strings. The commit, not the
 # day, so that a build is a function of its commit: the first seven hex digits of HEAD, with
 # -dirty after it when the tree differs. safe.directory because CI's container jobs run as

@@ -10,12 +10,9 @@ export/
 FoodieTime*-settings.json
 test_build-settings.json
 
-# The About page's build stamps, which make writes before every build (STAMP in the Makefile).
+# The build stamps, which make writes before every build (STAMP in the Makefile).
 /lite/resources-stamp/
 /premium/resources-stamp/
-
-# make graphics' hero drafts, placed at random on every run.
-store/*/graphics/*-draft*.png
 
 # Python's bytecode caches.
 __pycache__/

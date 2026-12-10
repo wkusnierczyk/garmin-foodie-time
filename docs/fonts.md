@@ -1,11 +1,11 @@
 # Fonts
 
-The time is drawn in **Barlow Condensed SemiBold**, the browser demo's typeface, converted to bitmap
+The time's typeface is **Barlow Condensed SemiBold**, the browser demo's typeface, converted to bitmap
 fonts, one size per screen: filled when the watch is awake, hollow in always-on. Its digits have
-different widths (a 1 is two thirds of a 4), so the face draws each one centred in a cell of the
+different widths (a 1 is two thirds of a 4), so the face (#4) draws each one centred in a cell of the
 widest digit's width, and the time does not shift as it ticks.
 
-Everything else, venue names above all, is drawn in the watch's own typeface (Roboto Condensed, as a
+Everything else, venue names above all, will be in the watch's own typeface (Roboto Condensed, as a
 scalable font), because a name can hold any letter and a bitmap font only those it was made with.
 
 ## Source and licence

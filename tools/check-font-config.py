@@ -9,7 +9,7 @@ fonts/fonts.xml (the size at the reference, in the .fnt filename, and the outlin
 fonts/charsets.json (the glyphs). garmin-font-scaler derives everything else. This script derives
 what that must be and checks it, never the reverse. It also holds:
 
-  - every size to the demo's, 64 on a 280 px screen (design/DESIGN.md section 6.1);
+  - every size to the demo's, 64 on a 280 px screen (design/demo/index.html; design/DESIGN.md section 6.1);
   - the hollow digits to the filled ones' advances, so that the time keeps its cells;
   - the typeface and every bitmap to the SHA-256 hashes make fonts records in fonts.sha256;
   - the products in manifest.xml to the families with fonts, where the SDK's device definitions

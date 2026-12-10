@@ -4,7 +4,7 @@
 #   tools/check-lite-invariant.sh <product>...
 #
 # SDK_BIN, DEV_KEY and APP_COMMIT come from the environment; "make check-lite" passes them, and
-# DEVICES as the product list.
+# DEVICE as the product list.
 #
 # For each product, Lite is built twice as a release build: once from this tree, and
 # once from a copy of it with every Premium-only file deleted. The two PRGs must be
@@ -93,6 +93,6 @@ done
 
 if [ $status -ne 0 ]; then
     echo
-    echo "A Premium-only change reached Lite. It must not: see \"Editions\" in README.md."
+    echo "A Premium-only change reached Lite. It must not: see \"Editions\" in docs/development.md."
 fi
 exit $status

@@ -11,7 +11,7 @@ assignees: wkusnierczyk
 A clear and concise description of what the face does wrong.
 
 **Reproduce**
-The steps that lead to it, starting from the settings that matter (orientation, the seconds settings, colours).
+The steps that lead to it, starting from what the face showed (the age of its data, the venue) and the phone app's settings.
 
 **Expected**
 A clear and concise description of what you expected to happen.

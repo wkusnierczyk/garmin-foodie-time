@@ -8,7 +8,7 @@ follow it, starting with `new-face.md`, read in full.
 
 A watch face showing the ratings of nearby venues, fed by a companion phone app. Read
 [design/DESIGN.md](design/DESIGN.md) in full before any work. State: the repository is scaffolded with
-Lite and Premium; the work is tracked in its issues, on the *Foodie Time* board (#59).
+Lite and Premium; the work is tracked in its issues, on the *Foodie Time* board (project 59).
 
 ## Order of work
 
@@ -21,8 +21,8 @@ Lite and Premium; the work is tracked in its issues, on the *Foodie Time* board 
      usable (§14).
    - The largest background `makeWebRequest` response both target devices handle.
    - The ratings provider's current terms (storage, attribution) and price per query.
-3. Then `new-face.md` from step 0: the idea's issue in `garmin-watch-faces`, the milestone, the
-   display policy (AMOLED first), editions from the first commit.
+3. The face is built ahead of both (owner, 2026-12-10: "note questions, do not stop"), on choices the
+   owner has yet to confirm: they are in #11, and so are the questions.
 4. The phone app is a separate deliverable. Its platform and repository wait for the spikes.
 
 ## Rules for this face

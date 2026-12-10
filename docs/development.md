@@ -2,8 +2,8 @@
 
 macOS and Linux. The Connect IQ SDK comes from Garmin's SDK manager; the `Makefile` reads the one
 selected there, or takes `SDK_BIN=/path/to/sdk/bin`. Clone with [Git LFS](https://git-lfs.com)
-installed: the images and the typeface are LFS objects, and a clone without it builds a face with a
-broken icon.
+installed: the images and the typeface are LFS objects, and without it the build stops with *Could
+not process image for bitmap 'LauncherIcon'*.
 
 ```sh
 make help                        # every target and variable
