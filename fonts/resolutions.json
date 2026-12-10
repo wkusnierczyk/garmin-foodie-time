@@ -1,0 +1,7 @@
+{
+    "reference": { "resolution": [416, 416], "shape": "round" },
+    "targets": [
+        { "resolution": [280, 280], "shape": "round" },
+        { "resolution": [416, 416], "shape": "round" }
+    ]
+}

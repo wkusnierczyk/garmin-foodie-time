@@ -1,0 +1,10 @@
+<properties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- A schema marker, so that the property table exists at all: with no declared property,
+         Properties.getValue fails with a system error no catch clause sees, and an empty
+         element is not enough either (wkusnierczyk/garmin-matrix-time#91). It has no entry in a
+         settings screen, so it is invisible to the wearer. -->
+    <property id="settingsSchema" type="number">1</property>
+
+</properties>

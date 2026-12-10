@@ -1,6 +1,6 @@
 # Foodie Time. Design
 
-Status: Design; browser demo, no code yet  
+Status: in development; the repository is scaffolded, the face is being built  
 Version: 0.1  
 Date: 2026-12-10  
 Owner: Wacek  
@@ -113,7 +113,7 @@ Positions below are fractions of the screen height from the top, taken from the 
 ### 6.1 Time and date
 
 - Date, small, at 24 %: weekday, day, month.
-- Time, large, centred, baseline at 45 %. Digits monospaced, so the time does not shift as it ticks (owner's standing preference). Typeface open (§14).
+- Time, large, centred, baseline at 45 %. Digits monospaced, so the time does not shift as it ticks (owner's standing preference): the typeface's digits differ in width, so each is centred in a cell of the widest one's. Typeface and size: the demo's, Barlow Condensed SemiBold at 64 on a 280 px screen (proposed, §14).
 
 ### 6.2 Venue card
 
@@ -225,7 +225,7 @@ It predates the playbook's default mock layout (`reference/mocks.md`, 2026-11-21
 | Watch face location, as far as it goes | Spike | How old `currentLocation` is in daily use; whether `Weather.getCurrentConditions().observationLocationPosition` gives a usable coarse position. Either could allow a reduced mode without the phone app |
 | Background payload size limit | Spike | The largest `makeWebRequest` response the background service handles on both target devices |
 | Lite and Premium split | Open | §12 |
-| Typeface for the time | Open | Monospaced digits |
+| Typeface for the time | Built as proposed, for the owner to confirm | Barlow Condensed SemiBold, the demo's, its digits in cells of one width |
 | AMOLED always-on face | Open | §6.5 |
 | Glance or widget with the full list | Later | §6.6 |
 | More venue types | Later | Ice cream, wine bars, and so on, as the provider's categories allow |

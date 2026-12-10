@@ -1,0 +1,13 @@
+<resources xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- Lite's name. Premium overrides it from premium/resources-base; both manifests say
+         @Strings.AppName. -->
+    <string id="AppName">Foodie Time</string>
+
+    <!-- The version and the commit of the build: fallbacks, which the stamp make writes before
+         every build replaces (STAMP in the Makefile). -->
+    <string id="AppVersion">Unknown</string>
+    <string id="AppCommit">Unknown</string>
+
+</resources>

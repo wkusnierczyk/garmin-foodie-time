@@ -1,0 +1,18 @@
+# Every setting the two editions share, and nothing that tells them apart.
+#
+# This file names no manifest, so it does not build on its own: an edition jungle always
+# follows it, and is always the LAST file in the list:
+#
+#   monkeyc -f "monkey.jungle;lite.jungle"       Lite, the free edition
+#   monkeyc -f "monkey.jungle;premium.jungle"    Premium, the paid edition
+#
+# The manifest cannot live here and be overridden per edition: monkeyc refuses to set
+# project.manifest twice in one build. The Makefile's EDITION picks the edition jungle.
+
+# Type checking: 0 silent, 1 informative, 2 gradual, 3 strict. Keep it at 3, and fix what it
+# reports.
+project.typecheck = 3
+
+# The default sourcePath globs recursively from the project root, which sweeps in any .mc file
+# under .dev/. Name the directory explicitly.
+base.sourcePath = source

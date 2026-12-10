@@ -1,0 +1,26 @@
+# Build output: the .prg files, their debug files, monkeyc's folders, the store bundles.
+# make clean removes all of it.
+gen/
+internal-mir/
+external-mir/
+export/
+/bin/
+*.prg
+*.prg.*
+FoodieTime*-settings.json
+test_build-settings.json
+
+# The build stamps, which make writes before every build (STAMP in the Makefile).
+/lite/resources-stamp/
+/premium/resources-stamp/
+
+# Python's bytecode caches.
+__pycache__/
+
+# Safeguards rather than outputs: editor settings, system files and the key.
+.settings/
+.project
+.cproject
+.vscode/
+.DS_Store
+developer_key*

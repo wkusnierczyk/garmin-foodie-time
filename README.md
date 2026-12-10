@@ -1,30 +1,33 @@
 # Foodie Time
 
-A Garmin Connect IQ watch face that shows the ratings of venues near you: restaurants, cafés, bars, bakeries.
+A Garmin Connect IQ watch face that shows the ratings of venues near you: restaurants, cafés, bars
+and bakeries.
 
-- The face shows the best nearby match: what it is, its name, its rating, how far it is and in which direction.
-- Marks around the bezel point to the next matches.
-- Pass close to an exceptionally rated place and the watch buzzes.
-- You choose the venue types, the minimum rating and reviews, and the search radius in the companion phone app.
+- The best nearby match: what it is, its name, its rating, how far it is and in which direction.
+- Marks around the rim point to the next matches.
+- The age of the data, always: the watch shows what the phone found, as of when the phone found it.
+- You choose the venue types, the minimum rating and reviews and the search radius in the companion
+  phone app, which also alerts you when you pass an exceptionally rated place.
 
-The phone does the location work and the ranking. The watch face draws the result and shows how old it is.
+Status: in development; not in the Connect IQ store. The phone app does not exist yet, so the face
+has no data of its own to show.
 
-## Status
+## Build
 
-Design phase. No code yet.
+```sh
+make build      # FoodieTime.prg, Lite, for the epix Pro (Gen 2) 47 mm
+make sideload   # build for the watch connected by USB and copy it over
+make help       # every target and variable
+```
 
-- The design is in [DESIGN.md](DESIGN.md).
-- A browser demo of the face, a simulated city and the phone app is in [`design/demo/index.html`](design/demo/index.html). Open it locally in a browser. All venues and ratings in it are fictional.
+What these need is in [Development](docs/development.md).
 
-## Target devices
+## More
 
-First version (proposed):
-
-- epix Pro (Gen 2) 47 mm
-- fēnix 7X Solar, if the layout holds on MIP
-
-More devices after the first version.
-
-## Platform
-
-Garmin Connect IQ, Monkey C, with a companion phone app. Git LFS tracks `*.ttf` and `*.png` (`git lfs install` before cloning).
+- [Devices](docs/devices.md): the supported watches, and why these.
+- [Fonts](docs/fonts.md): the typeface, its licence and its size on each screen.
+- [Development](docs/development.md): build, sideload, test, the two editions and the layout.
+- [Design](design/DESIGN.md): what is decided, what is proposed and what is open.
+- [Browser demo](design/demo/index.html) of the face, a simulated city and the phone app's settings:
+  open it locally in a browser. Every venue and rating in it is fictional.
+- [Changelog](CHANGELOG.md).

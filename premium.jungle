@@ -1,0 +1,19 @@
+# Premium, the paid edition: Lite plus what lives under premium/. Layered over monkey.jungle,
+# and always last:
+#
+#   monkeyc -f "monkey.jungle;premium.jungle" ...
+#
+# Nothing here may change what the Lite build compiles (make check-lite).
+
+project.manifest = manifest-premium.xml
+
+# Premium-only code. A file on Lite's sourcePath costs Lite bytes even when every declaration in
+# it is excluded, so whole Premium-only files go here.
+base.sourcePath = $(base.sourcePath);premium/source
+
+# Appended, and this jungle last, for the reason lite.jungle gives.
+base.excludeAnnotations = $(base.excludeAnnotations);lite
+
+# Premium's own resources: its name.
+# Then the build stamp, as in lite.jungle.
+base.resourcePath = $(base.resourcePath);premium/resources-base;premium/resources-stamp
