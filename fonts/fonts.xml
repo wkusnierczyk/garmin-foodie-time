@@ -7,7 +7,7 @@
     <fonts>
         <font id="Time" filename="BarlowCondensed-SemiBold-95.fnt" antialias="true" />
         <!-- Always-on's time: the same digits, hollow, so that few pixels are lit. -->
-        <font id="TimeHollow" filename="BarlowCondensed-SemiBold-95.fnt" stroke="2" antialias="true" />
+        <font id="TimeHollow" filename="BarlowCondensed-SemiBold-95.fnt" stroke="4" antialias="true" />
     </fonts>
 
     <jsonData id="FontCharsets" filename="charsets.json"/>

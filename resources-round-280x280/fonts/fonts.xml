@@ -2,6 +2,6 @@
 <resources>
     <fonts>
         <font id="Time" filename="BarlowCondensed-SemiBold-64.fnt" antialias="true" />
-        <font id="TimeHollow" filename="BarlowCondensed-SemiBold-64-stroke1p35.fnt" antialias="true" />
+        <font id="TimeHollow" filename="BarlowCondensed-SemiBold-64-stroke2p69.fnt" antialias="true" />
     </fonts>
 </resources>

@@ -1,4 +1,7 @@
 <drawables xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
     <bitmap id="LauncherIcon" filename="launcher_icon.png" dithering="none"/>
+    <!-- The always-on mask, from Heartrate Time: black where x + y is even, clear where it is odd,
+         258 x 130, both even, so that tiles keep the pattern (Face.mask). -->
+    <bitmap id="Checker" filename="checker.png" dithering="none"/>
 </drawables>

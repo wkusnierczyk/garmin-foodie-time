@@ -25,4 +25,10 @@ class App extends Application.AppBase {
         return [new ListService()];
     }
 
+    // The service wrote, once for each value: the face reads the list again at its next update.
+    (:typecheck(disableBackgroundCheck))
+    function onStorageChanged() as Void {
+        Face.listChanged();
+    }
+
 }
