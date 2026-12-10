@@ -25,6 +25,14 @@ Lite and Premium; the work is tracked in its issues, on the *Foodie Time* board 
    owner has yet to confirm: they are in #11, and so are the questions.
 4. The phone app is a separate deliverable. Its platform and repository wait for the spikes.
 
+## Seeing it without a phone
+
+- `make frames` draws every state in CI's container; `make check-burn-in` holds always-on to the limits.
+  Both leave the desktop simulator alone.
+- `make sideload` installs the development build, whose menu shows made-up lists and counts fetches
+  (`docs/development.md`). `tools/serve-list.py` stands in for the phone in the simulator, with *Use Device
+  HTTPS Requirements* off.
+
 ## Rules for this face
 
 - **The face never assumes it has a location.** Everything location-derived comes in the payload with

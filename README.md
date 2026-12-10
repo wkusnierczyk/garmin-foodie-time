@@ -10,12 +10,12 @@ and bakeries.
   phone app, which also alerts you when you pass an exceptionally rated place.
 
 Status: in development; not in the Connect IQ store. The phone app does not exist yet, so on
-a watch the face says "No data yet".
+a watch the face says "No data yet", and the development build can show made-up lists instead.
 
 ## Build
 
 ```sh
-make build      # FoodieTime.prg, Lite, for the epix Pro (Gen 2) 47 mm
+make build      # FoodieTimeDev.prg, the development build, for the epix Pro (Gen 2) 47 mm
 make sideload   # build for the watch connected by USB and copy it over
 make help       # every target and variable
 ```

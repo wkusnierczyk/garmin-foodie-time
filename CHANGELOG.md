@@ -13,3 +13,5 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release workflow (#2) parses.
   kept on the watch, the last good one through any failure.
 - The face: the date, the time, the best match with its rating, distance and direction, the age of the
   data, and an always-on face on AMOLED. Premium adds the marks on the rim for the next matches.
+- The development build, `make build`'s default: the same face with a menu on the watch that switches
+  the edition, shows made-up lists in every state and counts the fetches. Never in the store.

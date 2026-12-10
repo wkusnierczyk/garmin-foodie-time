@@ -3,7 +3,7 @@
 #
 #   monkeyc -f "monkey.jungle;premium.jungle" ...
 #
-# Nothing here may change what the Lite build compiles (make check-lite).
+# Nothing here may change what the Lite build compiles (make check-store).
 
 project.manifest = manifest-premium.xml
 
@@ -12,7 +12,7 @@ project.manifest = manifest-premium.xml
 base.sourcePath = $(base.sourcePath);premium/source
 
 # Appended, and this jungle last, for the reason lite.jungle gives.
-base.excludeAnnotations = $(base.excludeAnnotations);lite
+base.excludeAnnotations = $(base.excludeAnnotations);lite;dev
 
 # Premium's own resources: its name.
 # Then the build stamp, as in lite.jungle.

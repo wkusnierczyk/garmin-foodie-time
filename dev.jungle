@@ -1,0 +1,17 @@
+# The development build: the same face, with a menu on the watch that switches between Lite and
+# Premium and between the phone's list and made-up ones, and that counts the fetches. Sideloaded,
+# never in the store. Layered over monkey.jungle, and always last:
+#
+#   monkeyc -f "monkey.jungle;dev.jungle" ...
+#
+# Nothing here may change what the Lite and Premium builds compile (make check-store).
+
+project.manifest = manifest-dev.xml
+
+base.sourcePath = $(base.sourcePath);dev/source;sample
+
+# (:store) declarations are in Lite and Premium, and have a twin under dev/ here.
+base.excludeAnnotations = $(base.excludeAnnotations);lite;premium;store
+
+# Its name and its settings' properties, then the build stamp, as in lite.jungle.
+base.resourcePath = $(base.resourcePath);dev/resources-base;dev/resources-stamp

@@ -19,22 +19,29 @@ DEV_KEY  ?= $(if $(MAIN_CHECKOUT),$(MAIN_CHECKOUT),.)/../garmin-keys/developer_k
 DEVICE   ?= epix2pro47mm
 
 # Which edition. It picks the jungle, the manifest (and so the application id) and the output
-# name, so the two never overwrite each other. Lite is the default, so a slip never builds the
-# paid one. From the command line only: an EDITION exported in the shell would otherwise
+# name, so they never overwrite each other. The development build is the default, so a slip never
+# builds a store edition. From the command line only: an EDITION exported in the shell would otherwise
 # silently build another app.
-## lite, the free edition, or premium, the paid one
-EDITION ?= lite
+## dev, the development build, lite, the free edition, or premium, the paid one
+EDITION ?= dev
 ifneq ($(findstring environment,$(origin EDITION)),)
-  override EDITION := lite
+  override EDITION := dev
 endif
+# The watch logs to this file only if it is there, so sideload creates it. The development build's
+# alone; emptied here so that one set in the shell does not reach a store edition.
+DEVICE_LOG :=
 ifeq ($(EDITION),lite)
   MANIFEST := manifest.xml
   APP := FoodieTime
 else ifeq ($(EDITION),premium)
   MANIFEST := manifest-premium.xml
   APP := FoodieTimePremium
+else ifeq ($(EDITION),dev)
+  MANIFEST := manifest-dev.xml
+  APP := FoodieTimeDev
+  DEVICE_LOG := $(APP).TXT
 else
-  $(error EDITION must be lite or premium, not "$(EDITION)")
+  $(error EDITION must be dev, lite or premium, not "$(EDITION)")
 endif
 # The edition's jungle comes last, always: it appends its exclusions (monkey.jungle).
 JUNGLES := monkey.jungle;$(EDITION).jungle
@@ -56,8 +63,8 @@ EXPORT = $(EXPORT_DIR)/$(APP)-$(APP_VERSION).iq
 # monkeyc names the .prg files inside a bundle after the bundle, so it is built as <app>.iq
 # here and renamed after.
 EXPORT_STAGE = $(EXPORT_DIR)/.stage/$(APP)
-# An app cannot read its own version, nor the commit it was built from, and nothing shows them yet;
-# the strings are there so that a build can say which it is. So every build first writes both into a string resource,
+# An app cannot read its own version, nor the commit it was built from; the
+# development build's menu shows both. So every build first writes both into a string resource,
 # which the edition's jungle puts after the fallbacks in resources/strings. The commit, not the
 # day, so that a build is a function of its commit: the first seven hex digits of HEAD, with
 # -dirty after it when the tree differs. safe.directory because CI's container jobs run as
@@ -115,7 +122,7 @@ TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export fonts font-sources check-fonts frames check-burn-in \
-        check check-manifests check-lite test-sideload \
+        check check-manifests check-store test-sideload \
         check-ttf2bmp check-garmin-font-scaler clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -202,6 +209,17 @@ sideload:
 	  test $$n -lt $(TRIES) || { echo "Install failed after $(TRIES) attempts."; exit 1; }; \
 	  echo "Install attempt $$n of $(TRIES) failed; trying again in $${gap}s."; \
 	  sleep $$gap; n=$$((n+1)); gap=$$((gap*2)); \
+	done; \
+	test -n "$(DEVICE_LOG)" || exit 0; \
+	n=1; gap=$(BACKOFF); \
+	while :; do \
+	  tools/sideload.sh log "$(DEVICE_LOG)" && rc=0 || rc=$$?; \
+	  test $$rc -ne 0 || break; \
+	  test $$rc -eq 2 || { echo "$(OUTPUT) is installed, but its device log was not created (above)."; exit 1; }; \
+	  test $$n -lt $(TRIES) || { \
+	    echo "$(OUTPUT) is installed, but the watch did not answer the device log step after $(TRIES) attempts."; exit 1; }; \
+	  echo "Device log attempt $$n of $(TRIES) found no watch; trying again in $${gap}s."; \
+	  sleep $$gap; n=$$((n+1)); gap=$$((gap*2)); \
 	done
 
 # The store bundle: one signed .iq with a .prg for every product the manifest names. The old
@@ -214,6 +232,7 @@ export:
 	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
 	@python3 tools/check-manifests.py >/dev/null || { \
 	  echo "The manifests fail make check-manifests: run it for the details."; exit 1; }
+	@test "$(EDITION)" != dev || { echo "The development build is sideloaded, never in the store: pass EDITION=lite or EDITION=premium."; exit 1; }
 	$(require_sdk)
 	$(require_key)
 	$(stamp)
@@ -304,17 +323,16 @@ check-burn-in:
 	@$(SUBMAKE) --no-print-directory frames DEVICE=epix2pro47mm FRAMES=always-on
 	@"$(GRAPHICS_VENV)/bin/python" tools/aod-burnin-sim.py
 
-## Check that the two manifests carry their pinned ids and agree on everything else
+## Check that the manifests carry their pinned ids and agree on everything else
 check-manifests:
 	@echo "Checking the manifests..."
 	@python3 tools/check-manifests.py
 
-# Lite's release build must not depend on any Premium-only file.
-## Check that Lite's release .prg is the same without the Premium files [DEVICE DEV_KEY]
-check-lite:
+## Check that Lite's and Premium's release .prg are the same without the files that are not theirs [DEVICE DEV_KEY]
+check-store:
 	$(require_sdk)
 	$(require_key)
-	@SDK_BIN="$(SDK_BIN)" DEV_KEY="$(DEV_KEY)" tools/check-lite-invariant.sh $(DEVICE)
+	@SDK_BIN="$(SDK_BIN)" DEV_KEY="$(DEV_KEY)" tools/check-store-invariant.sh $(DEVICE)
 
 ## Test the device log step of tools/sideload.sh against a made-up watch
 test-sideload:
@@ -328,7 +346,7 @@ check: check-manifests check-fonts test-sideload check-help
 ## Remove build output
 clean:
 	@rm -rf FoodieTime*.prg FoodieTime*-settings.json test_build* *.debug.xml gen/ internal-mir/ external-mir/ export/ bin/ \
-	  lite/resources-stamp premium/resources-stamp
+	  lite/resources-stamp premium/resources-stamp dev/resources-stamp
 	@echo "Clean complete."
 
 ## List the targets and the variables
