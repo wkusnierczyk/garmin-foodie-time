@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foodie Time demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f4f1; --ink:#1d2127; --muted:#6b7079; --line:#dcdcd6; --accent:#2563eb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.45}
+  header{padding:22px 28px 6px}
+  h1{font-size:20px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+  header p{margin:0;color:var(--muted)}
+  .layout{display:grid;grid-template-columns:340px minmax(0,1fr) 300px;gap:22px;padding:18px 28px 10px;align-items:start}
+  @media (max-width:1180px){.layout{grid-template-columns:340px minmax(0,1fr)}.map-col{grid-column:1 / -1;order:3}}
+  @media (max-width:720px){.layout{grid-template-columns:1fr;padding:14px}.map-col{order:0}}
+
+  /* Watch */
+  .watch-col{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .watch{width:316px;height:316px;border-radius:50%;padding:14px;
+    background:radial-gradient(circle at 30% 25%,#8b9097,#3b3f45 55%,#1d2024);
+    box-shadow:0 18px 40px rgba(0,0,0,.28), inset 0 2px 3px rgba(255,255,255,.25)}
+  .watch svg{width:288px;height:288px;display:block;border-radius:50%}
+  .status{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px}
+  .status .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .status b{font-weight:600}
+  .status .hint{color:var(--muted);margin-top:6px;font-size:12px}
+  button.small{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+  button.small:hover{border-color:#b9bab3}
+  .bar{height:4px;background:#ecece7;border-radius:4px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#f97316;width:0;transition:width .9s linear}
+
+  /* Map */
+  .map-col{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+  .map-col .cap{display:flex;justify-content:space-between;padding:2px 6px 8px;color:var(--muted);font-size:12px;gap:12px;flex-wrap:wrap}
+  .map-col .cap b{color:var(--ink);font-weight:600}
+  #map{width:100%;height:auto;display:block;border-radius:8px;touch-action:none;cursor:crosshair;user-select:none}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 6px 2px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:10px;height:10px;border-radius:50%;display:inline-block;border:3px solid}
+
+  /* Phone */
+  .phone{background:#fbfbfa;border:10px solid #15171a;border-radius:36px;padding:14px 14px 18px;box-shadow:0 14px 34px rgba(0,0,0,.18);position:relative}
+  .notch{width:90px;height:20px;background:#15171a;border-radius:0 0 12px 12px;margin:-14px auto 10px}
+  .appbar{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+  .appicon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f5c542,#e2851a);display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px}
+  .apptitle{font-weight:700}
+  .appsub{font-size:11px;color:var(--muted)}
+  .group{padding:10px 2px;border-bottom:1px solid #ecece7}
+  .group:last-child{border-bottom:0}
+  .glabel{font-size:12px;font-weight:600;color:#3c4048;margin-bottom:6px;display:flex;justify-content:space-between}
+  .glabel b{color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  select{font:inherit;width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer}
+  .chip.on{background:#1d2127;color:#fff;border-color:#1d2127}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{flex:1;font:inherit;font-size:12px;border:0;background:#fff;padding:6px 4px;cursor:pointer;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:#1d2127;color:#fff}
+  .toggle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer}
+  .sub{font-size:12px;color:var(--muted);margin:6px 0 2px}
+  .note{font-size:11px;color:#c2410c;margin-top:6px;display:none}
+  #log{list-style:none;margin:0;padding:0;font-size:12px;max-height:110px;overflow:auto}
+  #log li{padding:4px 0;border-bottom:1px dashed #e6e6e0}
+  #log li.empty{color:var(--muted);border:0}
+
+  .explain{padding:8px 28px 34px;max-width:1100px;color:#3c4048}
+  .explain h2{font-size:14px;margin:10px 0 6px}
+  .explain ul{margin:0;padding-left:18px}
+  .explain li{margin:3px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Foodie Time: watch face demo</h1>
+  <p>Click or drag on the map to set where you are. All venues, names and ratings are made up.</p>
+</header>
+
+<main class="layout">
+  <section class="watch-col">
+    <div class="watch"><svg id="watch" viewBox="0 0 280 280" aria-label="Watch face"></svg></div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="map-col">
+    <div class="cap"><span><b>Simulated city</b> · 1.2 × 0.8 km · north is up</span><span id="mapcap"></span></div>
+    <svg id="map" viewBox="0 0 1200 800" aria-label="City map. Click to place your position.">
+      <g id="base"></g><g id="dyn"></g>
+    </svg>
+    <div class="legend">
+      <span><i style="border-color:#d4a106"></i>≥ 4.6</span>
+      <span><i style="border-color:#1f9d55"></i>4.3–4.5</span>
+      <span><i style="border-color:#3b6fd8"></i>4.0–4.2</span>
+      <span><i style="border-color:#8a8f98"></i>&lt; 4.0</span>
+      <span>Faded = filtered out by your settings</span>
+    </div>
+  </section>
+
+  <section class="phone-col">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="appbar">
+        <div class="appicon">★</div>
+        <div><div class="apptitle">Foodie Time</div><div class="appsub">companion app · settings</div></div>
+      </div>
+      <div class="group"><div class="glabel">Venue types</div><div class="chips" id="chips"></div></div>
+      <div class="group"><div class="glabel">Minimum rating <b id="minRatingV"></b></div><input type="range" id="minRating" min="3.0" max="4.9" step="0.1"></div>
+      <div class="group"><div class="glabel">Minimum reviews</div>
+        <select id="minReviews"><option value="0">Any</option><option value="20">20+</option><option value="50">50+</option><option value="100">100+</option><option value="300">300+</option></select></div>
+      <div class="group"><div class="glabel">Search radius <b id="radiusV"></b></div><input type="range" id="radius" min="100" max="1000" step="50"></div>
+      <div class="group"><div class="glabel">Rank by</div>
+        <div class="seg" id="sort"><button data-v="balanced">Balanced</button><button data-v="best">Best rated</button><button data-v="nearest">Nearest</button></div></div>
+      <div class="group">
+        <label class="toggle"><input type="checkbox" id="alerts"> Buzz me near a top place</label>
+        <div class="sub">Rated ≥ <b id="alertRatingV"></b></div><input type="range" id="alertRating" min="4.0" max="4.9" step="0.1">
+        <div class="sub">Within <b id="alertDistV"></b></div><input type="range" id="alertDist" min="25" max="200" step="25">
+      </div>
+      <div class="group"><div class="glabel">Watch updates</div>
+        <div class="seg" id="mode"><button data-v="instant">Instant (demo)</button><button data-v="realistic">Realistic (5 min)</button></div>
+        <div class="note" id="modeNote">Setting changes reach the watch at its next poll.</div></div>
+      <div class="group"><div class="glabel">Alerts sent to watch</div><ul id="log"><li class="empty">None yet. Walk near a gold venue.</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<section class="explain">
+  <h2>What's simulated, and how it maps to a real build</h2>
+  <ul>
+    <li><b>Your location comes from the phone.</b> A watch face can't turn on GPS, so the companion app tracks where you are and works out which venues match.</li>
+    <li><b>"Realistic" mode shows the watch face's real update rate.</b> A face's background service runs at most every 5 minutes, sped up here to 10 seconds. The orange marker shows where the watch's data came from.</li>
+    <li><b>The buzz comes from the phone.</b> The phone posts a normal notification and Garmin forwards it to the watch, so alerts arrive right away even when the face's data is minutes old.</li>
+    <li><b>Arrows on the face point relative to north</b>, not where you're facing, because the face doesn't reliably get compass heading. Bezel marks show the direction of the top 8 matches.</li>
+  </ul>
+</section>
+
+<script>
+const CATS = {
+  restaurant:{icon:'🍽️', label:'Restaurants'},
+  cafe:{icon:'☕', label:'Cafés'},
+  bar:{icon:'🍸', label:'Bars'},
+  bakery:{icon:'🥐', label:'Bakeries'}
+};
+const VENUES = [
+  {n:'Zum Goldenen Kessel',c:'restaurant',x:300,y:250,r:4.6,v:1240},
+  {n:'Trattoria Ponte',c:'restaurant',x:470,y:395,r:4.4,v:680},
+  {n:'Ramen Kaze',c:'restaurant',x:345,y:415,r:4.7,v:902},
+  {n:'Brasserie du Quai',c:'restaurant',x:690,y:555,r:4.2,v:1530},
+  {n:'Taverna Mylos',c:'restaurant',x:900,y:415,r:4.5,v:310},
+  {n:'Spice Route',c:'restaurant',x:160,y:530,r:4.1,v:420},
+  {n:'Fondue Stübli',c:'restaurant',x:250,y:140,r:3.9,v:2100},
+  {n:'Kimchi House',c:'restaurant',x:740,y:250,r:4.8,v:156},
+  {n:'Burger Werk',c:'restaurant',x:1090,y:545,r:3.8,v:890},
+  {n:'Pho Saigon',c:'restaurant',x:1000,y:128,r:4.6,v:510},
+  {n:'Osteria Nove',c:'restaurant',x:870,y:620,r:4.3,v:240},
+  {n:'Tiny Thai',c:'restaurant',x:420,y:560,r:4.9,v:38},
+  {n:'Le Petit Coin',c:'restaurant',x:160,y:270,r:4.4,v:195},
+  {n:'Röstwerk',c:'cafe',x:330,y:520,r:4.7,v:640},
+  {n:'Café Brücke',c:'cafe',x:695,y:392,r:4.3,v:980},
+  {n:'Kaffeekind',c:'cafe',x:465,y:132,r:4.5,v:370},
+  {n:'Morning Glass',c:'cafe',x:870,y:262,r:4.6,v:220},
+  {n:'Bohne & Blatt',c:'cafe',x:1080,y:405,r:4.2,v:150},
+  {n:'Station Espresso',c:'cafe',x:330,y:105,r:3.7,v:1100},
+  {n:'Lakeside Kiosk',c:'cafe',x:760,y:640,r:4.0,v:2300},
+  {n:'Bar Nebel',c:'bar',x:455,y:268,r:4.6,v:410},
+  {n:'Hopfenhaus',c:'bar',x:150,y:410,r:4.4,v:1320},
+  {n:'The Quiet Owl',c:'bar',x:720,y:120,r:4.8,v:260},
+  {n:'Riverside Taps',c:'bar',x:672,y:470,r:4.1,v:760},
+  {n:'Cellar 9',c:'bar',x:330,y:612,r:4.5,v:98},
+  {n:'Neon Tiki',c:'bar',x:1000,y:545,r:3.9,v:530},
+  {n:'Sauerteig & Co',c:'bakery',x:465,y:470,r:4.8,v:520},
+  {n:'Bäckerei Frei',c:'bakery',x:150,y:140,r:4.3,v:300},
+  {n:'Croissant Lab',c:'bakery',x:880,y:540,r:4.7,v:175},
+  {n:'Brotzeit',c:'bakery',x:1080,y:262,r:4.2,v:90},
+  {n:'Zopf Atelier',c:'bakery',x:730,y:330,r:4.5,v:260}
+];
+
+const S = {
+  pin:{x:395,y:330},
+  settings:{cats:new Set(Object.keys(CATS)),minRating:4.3,minReviews:50,radius:400,sort:'balanced',
+            alerts:true,alertRating:4.7,alertDist:75,mode:'instant'},
+  synced:null, syncedSettings:null, list:[], syncedAt:Date.now(), nextPoll:10,
+  notif:null, alerted:new Set(), log:[]
+};
+const POLL_S = 10;          // real seconds per simulated 5-minute poll
+const SIM_PER_REAL = 30;    // 10 s real = 300 s simulated
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const cloneSettings = st => ({...st, cats:new Set(st.cats)});
+const fmtDist = d => d < 1000 ? (Math.max(10, Math.round(d/10)*10)) + ' m' : (d/1000).toFixed(1) + ' km';
+const trunc = (s,n) => s.length > n ? s.slice(0,n-1) + '…' : s;
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const watchColor = r => r>=4.6 ? '#f5c542' : r>=4.3 ? '#5fd38d' : r>=4.0 ? '#7aa7ff' : '#8a8f98';
+const mapColor = r => r>=4.6 ? '#d4a106' : r>=4.3 ? '#1f9d55' : r>=4.0 ? '#3b6fd8' : '#8a8f98';
+
+function withGeo(v, p){
+  const dx = v.x - p.x, dy = v.y - p.y;
+  let b = Math.atan2(dx, -dy) * 180 / Math.PI; if (b < 0) b += 360;
+  return {...v, dist:Math.hypot(dx,dy), bearing:b};
+}
+function query(p, st){
+  const m = 100, prior = 4.0;
+  const list = VENUES.filter(v => st.cats.has(v.c) && v.r >= st.minRating - 1e-9 && v.v >= st.minReviews)
+    .map(v => withGeo(v, p)).filter(v => v.dist <= st.radius);
+  list.forEach(v => { v.bayes = (v.r*v.v + prior*m)/(v.v + m); v.score = v.bayes - 0.6*(v.dist/st.radius); });
+  const cmp = {
+    best:(a,b) => b.r - a.r || a.dist - b.dist,
+    nearest:(a,b) => a.dist - b.dist,
+    balanced:(a,b) => b.score - a.score
+  }[st.sort];
+  return list.sort(cmp);
+}
+
+/* ---------- Sync (the watch face's background poll) ---------- */
+function sync(){
+  S.synced = {...S.pin};
+  S.syncedSettings = cloneSettings(S.settings);
+  S.list = query(S.synced, S.syncedSettings);
+  S.syncedAt = Date.now();
+  S.nextPoll = POLL_S;
+  renderWatch(); renderMap(); renderStatus();
+}
+
+/* ---------- Alerts (phone notification, forwarded to watch) ---------- */
+function checkAlerts(){
+  const st = S.settings;
+  const near = VENUES.filter(v => st.cats.has(v.c) && v.r >= st.alertRating - 1e-9).map(v => withGeo(v, S.pin));
+  near.forEach(v => { if (v.dist > st.alertDist * 2.5) S.alerted.delete(v.n); });
+  if (!st.alerts) return;
+  const fresh = near.filter(v => v.dist <= st.alertDist && !S.alerted.has(v.n)).sort((a,b) => a.dist - b.dist);
+  if (!fresh.length) return;
+  const v = fresh[0];
+  fresh.forEach(f => S.alerted.add(f.n));
+  S.notif = {...v, until: Date.now() + 4500};
+  const t = new Date();
+  S.log.unshift(`${pad(t.getHours())}:${pad(t.getMinutes())} · ${v.n} ★${v.r.toFixed(1)} · ${fmtDist(v.dist)}`);
+  S.log = S.log.slice(0,8);
+  renderLog(); renderWatch();
+}
+
+/* ---------- Watch face ---------- */
+function renderWatch(){
+  const now = new Date();
+  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const st = S.syncedSettings || S.settings;
+  let s = `<circle cx="140" cy="140" r="140" fill="#000"/>`;
+  for (let i = 0; i < 60; i++){
+    const major = i % 5 === 0;
+    s += `<line x1="140" y1="${major?6:4}" x2="140" y2="${major?13:9}" stroke="${major?'#4a4d52':'#2a2c30'}" stroke-width="${major?2:1}" transform="rotate(${i*6} 140 140)"/>`;
+  }
+  s += `<text x="140" y="27" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#6b7079">N</text>`;
+
+  const top = S.list.slice(0,8);
+  for (let i = top.length - 1; i >= 0; i--){
+    const v = top[i], first = i === 0;
+    const tip = first ? 8 : 11, base = first ? 24 : 21, hw = first ? 7 : 4.5;
+    s += `<polygon points="140,${tip} ${140-hw},${base} ${140+hw},${base}" fill="${watchColor(v.r)}" opacity="${first?1:.75}" transform="rotate(${v.bearing.toFixed(1)} 140 140)"/>`;
+  }
+
+  s += `<text x="140" y="68" text-anchor="middle" font-family="Inter" font-size="14" font-weight="600" letter-spacing="1" fill="#8a8f98">${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}</text>`;
+  s += `<text x="140" y="127" text-anchor="middle" font-family="'Barlow Condensed'" font-size="64" font-weight="600" fill="#fff">${pad(now.getHours())}:${pad(now.getMinutes())}</text>`;
+  s += `<line x1="78" y1="144" x2="202" y2="144" stroke="#26282c" stroke-width="1"/>`;
+
+  if (!S.list.length){
+    s += `<text x="140" y="180" text-anchor="middle" font-family="Inter" font-size="15" fill="#8a8f98">No matches</text>`;
+    s += `<text x="140" y="202" text-anchor="middle" font-family="Inter" font-size="12" fill="#5d6168">within ${fmtDist(st.radius)}</text>`;
+  } else {
+    const v = S.list[0];
+    s += `<text x="140" y="172" text-anchor="middle" font-family="Inter" font-size="16" font-weight="600" fill="#fff">${CATS[v.c].icon} ${esc(trunc(v.n,17))}</text>`;
+    s += `<text x="126" y="199" text-anchor="middle" font-family="Inter" font-size="15" font-weight="600"><tspan fill="${watchColor(v.r)}">★ ${v.r.toFixed(1)}</tspan><tspan fill="#5d6168"> · </tspan><tspan fill="#d6d8dc">${fmtDist(v.dist)}</tspan></text>`;
+    s += `<g transform="translate(196 194) rotate(${v.bearing.toFixed(1)})"><polygon points="0,-9 6.5,7 0,3 -6.5,7" fill="#fff"/></g>`;
+    const more = S.list.length - 1;
+    s += `<text x="140" y="222" text-anchor="middle" font-family="Inter" font-size="11" fill="#7a7f87">${v.v.toLocaleString('en')} reviews${more ? ` · +${more} more` : ''}</text>`;
+  }
+  let sync;
+  if ((S.settings.mode) === 'instant') sync = '● live (demo)';
+  else {
+    const simS = (Date.now() - S.syncedAt)/1000 * SIM_PER_REAL;
+    sync = simS < 60 ? '⟳ synced just now' : `⟳ synced ${Math.floor(simS/60)} min ago`;
+  }
+  s += `<text x="140" y="246" text-anchor="middle" font-family="Inter" font-size="10" fill="#55595f">${sync}</text>`;
+
+  if (S.notif && Date.now() < S.notif.until){
+    const v = S.notif;
+    s += `<circle cx="140" cy="140" r="140" fill="#0b0c0e"/>`;
+    s += `<circle cx="140" cy="140" r="136" fill="none" stroke="${watchColor(v.r)}" stroke-width="3"/>`;
+    s += `<text x="140" y="70" text-anchor="middle" font-size="26">${CATS[v.c].icon}</text>`;
+    s += `<text x="140" y="98" text-anchor="middle" font-family="Inter" font-size="11" fill="#8a8f98" letter-spacing=".5">FOODIE TIME · PHONE</text>`;
+    s += `<text x="140" y="138" text-anchor="middle" font-family="Inter" font-size="18" font-weight="700" fill="#fff">${esc(trunc(v.n,18))}</text>`;
+    s += `<text x="140" y="166" text-anchor="middle" font-family="Inter" font-size="15" font-weight="600"><tspan fill="${watchColor(v.r)}">★ ${v.r.toFixed(1)}</tspan><tspan fill="#d6d8dc"> · ${fmtDist(v.dist)} away</tspan></text>`;
+    s += `<text x="140" y="190" text-anchor="middle" font-family="Inter" font-size="12" fill="#7a7f87">${v.v.toLocaleString('en')} reviews</text>`;
+    s += `<text x="140" y="232" text-anchor="middle" font-family="Inter" font-size="10" fill="#55595f">forwarded phone notification</text>`;
+  } else if (S.notif) { S.notif = null; }
+
+  $('watch').innerHTML = s;
+}
+
+/* ---------- Map ---------- */
+function renderBase(){
+  let s = `<rect width="1200" height="800" fill="#eceee8"/>`;
+  // rail + station
+  s += `<line x1="0" y1="26" x2="1200" y2="26" stroke="#9aa0a6" stroke-width="5"/>`;
+  s += `<line x1="0" y1="26" x2="1200" y2="26" stroke="#fff" stroke-width="2" stroke-dasharray="14 12"/>`;
+  s += `<rect x="110" y="40" width="240" height="40" rx="5" fill="#d9d4c7"/>`;
+  s += `<text x="230" y="65" text-anchor="middle" font-family="Inter" font-size="18" font-weight="600" fill="#7c766a">Central Station</text>`;
+  const H = [[120,0,1200,0],[260,0,1200,1],[400,0,1200,1],[540,0,1200,0],[640,0,1200,0]];
+  const V = [[150,82,800,0],[330,82,800,1],[460,82,800,0],[720,40,800,1],[880,40,800,0],[1080,40,800,0]];
+  const streets = [];
+  H.forEach(([y,x1,x2,m]) => streets.push([x1,y,x2,y,m]));
+  V.forEach(([x,y1,y2,m]) => streets.push([x,y1,x,y2,m]));
+  streets.push([0,720,460,400,1]);
+  streets.forEach(([a,b,c,d,m]) => s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#d3d5ce" stroke-width="${m?22:16}" stroke-linecap="round"/>`);
+  streets.forEach(([a,b,c,d,m]) => s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#fff" stroke-width="${m?17:11}" stroke-linecap="round"/>`);
+  // park
+  s += `<rect x="900" y="160" width="160" height="200" rx="20" fill="#cfe3c4"/>`;
+  s += `<path d="M915 330 C960 260 1000 300 1045 190" fill="none" stroke="#b5d1a6" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+  s += `<text x="980" y="268" text-anchor="middle" font-family="Inter" font-size="17" font-weight="600" fill="#5f8a4c">Hilltop Park</text>`;
+  // river + lake
+  s += `<path d="M600 700 C590 560 650 430 590 320 S500 130 520 -10" fill="none" stroke="#a9cbe8" stroke-width="40" stroke-linecap="round"/>`;
+  s += `<path d="M370 800 C450 705 700 662 900 702 S1150 722 1200 688 L1200 800 Z" fill="#a9cbe8"/>`;
+  // bridges
+  [120,260,400,540,640].forEach(y => {
+    s += `<line x1="470" y1="${y}" x2="690" y2="${y}" stroke="#c4c6bf" stroke-width="20"/>`;
+    s += `<line x1="470" y1="${y}" x2="690" y2="${y}" stroke="#fff" stroke-width="14"/>`;
+  });
+  // labels
+  const lab = (x,y,t,c='#a3a79c',fs=20) => s += `<text x="${x}" y="${y}" text-anchor="middle" font-family="Inter" font-size="${fs}" font-weight="700" letter-spacing="3" fill="${c}">${t}</text>`;
+  lab(240,340,'OLD TOWN'); lab(820,480,'RIVERSIDE'); lab(905,765,'LAKE','#6f9cc4',22); lab(200,690,'WEST END');
+  s += `<text x="560" y="210" font-family="Inter" font-size="17" font-style="italic" fill="#6f9cc4" transform="rotate(68 560 210)">River</text>`;
+  // compass + scale
+  s += `<g transform="translate(1160 80)"><circle r="20" fill="#fff" stroke="#d3d5ce"/><polygon points="0,-14 6,6 0,2 -6,6" fill="#1d2127"/><text y="-24" text-anchor="middle" font-family="Inter" font-size="12" font-weight="700" fill="#1d2127">N</text></g>`;
+  s += `<g transform="translate(26 770)"><rect x="-10" y="-28" width="126" height="40" rx="6" fill="#fff" opacity=".85"/><line x1="0" y1="0" x2="100" y2="0" stroke="#1d2127" stroke-width="3"/><line x1="0" y1="-6" x2="0" y2="4" stroke="#1d2127" stroke-width="2"/><line x1="100" y1="-6" x2="100" y2="4" stroke="#1d2127" stroke-width="2"/><text x="50" y="-8" text-anchor="middle" font-family="Inter" font-size="16" fill="#1d2127">100 m</text></g>`;
+  $('base').innerHTML = s;
+}
+
+function renderMap(){
+  const st = S.settings, p = S.pin;
+  const live = query(p, st);
+  const liveSet = new Set(live.map(v => v.n));
+  const best = live[0] && live[0].n;
+  let s = `<circle cx="${p.x}" cy="${p.y}" r="${st.radius}" fill="rgba(37,99,235,.06)" stroke="#2563eb" stroke-width="2" stroke-dasharray="8 7"/>`;
+  if (st.alerts) s += `<circle cx="${p.x}" cy="${p.y}" r="${st.alertDist}" fill="none" stroke="#d4a106" stroke-width="1.5" stroke-dasharray="3 4" opacity=".9"/>`;
+
+  // ghost: where the watch's data was computed (realistic mode)
+  if (st.mode === 'realistic' && S.synced && Math.hypot(S.synced.x - p.x, S.synced.y - p.y) > 6){
+    const g = S.synced;
+    s += `<line x1="${g.x}" y1="${g.y}" x2="${p.x}" y2="${p.y}" stroke="#f97316" stroke-width="2" stroke-dasharray="5 5"/>`;
+    s += `<circle cx="${g.x}" cy="${g.y}" r="9" fill="#fff" stroke="#f97316" stroke-width="3"/>`;
+    s += `<text x="${g.x}" y="${g.y - 20}" text-anchor="middle" font-family="Inter" font-size="18" font-weight="700" fill="#c2410c" paint-order="stroke" stroke="#fff" stroke-width="5">watch data from here</text>`;
+  }
+
+  VENUES.forEach(v => {
+    const on = liveSet.has(v.n);
+    const col = mapColor(v.r);
+    s += `<g opacity="${on ? 1 : .32}"><title>${esc(v.n)} · ${CATS[v.c].label.replace(/s$/,'')} · ★${v.r.toFixed(1)} (${v.v} reviews)</title>`;
+    if (v.n === best) s += `<circle cx="${v.x}" cy="${v.y}" r="27" fill="none" stroke="${col}" stroke-width="3"/>`;
+    s += `<circle cx="${v.x}" cy="${v.y}" r="19" fill="#fff" stroke="${col}" stroke-width="${on?4.5:2.5}"/>`;
+    s += `<text x="${v.x}" y="${v.y + 7}" text-anchor="middle" font-size="19">${CATS[v.c].icon}</text>`;
+    if (on) s += `<text x="${v.x + 22}" y="${v.y - 12}" font-family="Inter" font-size="18" font-weight="700" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="5">${v.r.toFixed(1)}</text>`;
+    s += `</g>`;
+  });
+
+  // pin
+  s += `<circle cx="${p.x}" cy="${p.y}" r="20" fill="rgba(37,99,235,.18)"/>`;
+  s += `<circle cx="${p.x}" cy="${p.y}" r="9" fill="#2563eb" stroke="#fff" stroke-width="3"/>`;
+  $('dyn').innerHTML = s;
+  $('mapcap').innerHTML = `<b>${live.length}</b> match${live.length === 1 ? '' : 'es'} within ${fmtDist(st.radius)}`;
+}
+
+/* ---------- Status + phone ---------- */
+function renderStatus(){
+  const st = S.settings;
+  if (st.mode === 'instant'){
+    $('status').innerHTML = `<div class="row"><span><b>Instant mode</b>: the face updates as soon as you move.</span></div>
+      <div class="hint">A real watch face can't do this. Switch to <i>Realistic</i> in the phone app to see the 5-minute background poll.</div>`;
+  } else {
+    const elapsed = POLL_S - S.nextPoll;
+    const simLeft = S.nextPoll * SIM_PER_REAL;
+    $('status').innerHTML = `<div class="row"><span><b>Next poll</b> in ${S.nextPoll} s <span style="color:var(--muted)">(≈ ${simLeft >= 60 ? (simLeft/60).toFixed(1) + ' min' : simLeft + ' s'} real time)</span></span>
+      <button class="small" id="pollNow">Poll now</button></div>
+      <div class="bar"><i style="width:${elapsed/POLL_S*100}%"></i></div>
+      <div class="hint">Between polls the face shows data from where you were at the last poll. Alerts still come straight from the phone.</div>`;
+    $('pollNow').onclick = sync;
+  }
+}
+function renderLog(){
+  $('log').innerHTML = S.log.length ? S.log.map(l => `<li>📳 ${esc(l)}</li>`).join('') : `<li class="empty">None yet. Walk near a gold venue.</li>`;
+}
+function renderControls(){
+  const st = S.settings;
+  $('chips').innerHTML = Object.entries(CATS).map(([k,c]) => `<button class="chip ${st.cats.has(k)?'on':''}" data-k="${k}">${c.icon} ${c.label}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; st.cats.has(k) ? st.cats.delete(k) : st.cats.add(k); renderControls(); changed();
+  });
+  $('minRating').value = st.minRating; $('minRatingV').textContent = '★ ' + st.minRating.toFixed(1);
+  $('minReviews').value = st.minReviews;
+  $('radius').value = st.radius; $('radiusV').textContent = fmtDist(st.radius);
+  $('alerts').checked = st.alerts;
+  $('alertRating').value = st.alertRating; $('alertRatingV').textContent = '★ ' + st.alertRating.toFixed(1);
+  $('alertDist').value = st.alertDist; $('alertDistV').textContent = st.alertDist + ' m';
+  ['alertRating','alertDist'].forEach(id => $(id).disabled = !st.alerts);
+  document.querySelectorAll('#sort button').forEach(b => b.classList.toggle('on', b.dataset.v === st.sort));
+  document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.v === st.mode));
+  $('modeNote').style.display = st.mode === 'realistic' ? 'block' : 'none';
+}
+function changed(){
+  if (S.settings.mode === 'instant') sync(); else { renderMap(); renderWatch(); }
+}
+function bindControls(){
+  const st = S.settings;
+  $('minRating').oninput = e => { st.minRating = +e.target.value; renderControls(); changed(); };
+  $('minReviews').onchange = e => { st.minReviews = +e.target.value; changed(); };
+  $('radius').oninput = e => { st.radius = +e.target.value; renderControls(); changed(); };
+  $('alerts').onchange = e => { st.alerts = e.target.checked; renderControls(); renderMap(); checkAlerts(); };
+  $('alertRating').oninput = e => { st.alertRating = +e.target.value; renderControls(); checkAlerts(); };
+  $('alertDist').oninput = e => { st.alertDist = +e.target.value; renderControls(); renderMap(); checkAlerts(); };
+  document.querySelectorAll('#sort button').forEach(b => b.onclick = () => { st.sort = b.dataset.v; renderControls(); changed(); });
+  document.querySelectorAll('#mode button').forEach(b => b.onclick = () => {
+    st.mode = b.dataset.v; S.nextPoll = POLL_S; renderControls();
+    if (st.mode === 'instant') sync(); else { renderStatus(); renderMap(); renderWatch(); }
+  });
+}
+
+/* ---------- Pin interaction ---------- */
+const mapSvg = $('map');
+let dragging = false;
+function svgPoint(e){
+  const pt = mapSvg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(mapSvg.getScreenCTM().inverse());
+  return {x:Math.max(0, Math.min(1200, q.x)), y:Math.max(0, Math.min(800, q.y))};
+}
+function setPin(p){
+  S.pin = p;
+  checkAlerts();
+  if (S.settings.mode === 'instant') sync(); else renderMap();
+}
+mapSvg.addEventListener('pointerdown', e => { dragging = true; try { mapSvg.setPointerCapture(e.pointerId); } catch(_){} setPin(svgPoint(e)); });
+mapSvg.addEventListener('pointermove', e => { if (dragging) setPin(svgPoint(e)); });
+['pointerup','pointercancel'].forEach(t => mapSvg.addEventListener(t, () => dragging = false));
+
+/* ---------- Clock ---------- */
+setInterval(() => {
+  if (S.settings.mode === 'realistic'){
+    S.nextPoll--;
+    if (S.nextPoll <= 0) { sync(); return; }
+    renderStatus();
+  }
+  renderWatch();
+}, 1000);
+
+renderBase(); renderControls(); bindControls(); renderLog(); sync();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderWatch);
+</script>
+</body>
+</html>
