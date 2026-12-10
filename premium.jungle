@@ -3,7 +3,7 @@
 #
 #   monkeyc -f "monkey.jungle;premium.jungle" ...
 #
-# Nothing here may change what the Lite build compiles (make check-lite).
+# Nothing here may change what the Lite build compiles (make check-store).
 
 project.manifest = manifest-premium.xml
 

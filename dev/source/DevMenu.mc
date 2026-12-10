@@ -16,6 +16,7 @@ class DevMenu extends WatchUi.Menu2 {
         addItem(new WatchUi.MenuItem("List", "", :list, null));
         addItem(new WatchUi.MenuItem("First venue", "", :first, null));
         addItem(new WatchUi.MenuItem("Fetches", "", :fetches, null));
+        addItem(new WatchUi.MenuItem("Counted since", "", :since, null));
         addItem(new WatchUi.MenuItem("Last fetch", "", :last, null));
         addItem(new WatchUi.MenuItem("Build", "", :build, null));
         refresh();
@@ -26,8 +27,9 @@ class DevMenu extends WatchUi.Menu2 {
         label(:list, Dev.NAMES[Dev.listKind()]);
         label(:first, Sample.ROWS[Dev.first()][1] as String);
         var counts = Fetches.read();
-        label(:fetches, counts[1] + " ok, " + counts[2] + " not, since " + clock(counts[0]));
-        label(:last, (counts[4] == 0) ? "none" : clock(counts[4]) + ", code " + counts[3]);
+        label(:fetches, Fetches.text(counts));
+        label(:since, clock(counts[Fetches.SINCE]));
+        label(:last, (counts[Fetches.TIME] == 0) ? "none" : clock(counts[Fetches.TIME]) + ", code " + counts[Fetches.CODE]);
         label(:build, (Application.loadResource(Rez.Strings.AppVersion) as String) + " "
             + (Application.loadResource(Rez.Strings.AppCommit) as String));
     }
@@ -56,7 +58,7 @@ class DevMenuDelegate extends WatchUi.Menu2InputDelegate {
         _menu = menu;
     }
 
-    // Fetches: select clears the counts. Last fetch and Build only say.
+    // Counted since: select starts the counts again. Fetches, Last fetch and Build only say.
     function onSelect(item as WatchUi.MenuItem) as Void {
         switch (item.getId() as Symbol) {
             case :edition:
@@ -68,8 +70,8 @@ class DevMenuDelegate extends WatchUi.Menu2InputDelegate {
             case :first:
                 Dev.stepFirst();
                 break;
-            case :fetches:
-                Fetches.clear();
+            case :since:
+                Fetches.write(Fetches.fresh(Time.now().value()));
                 break;
         }
         Face.listChanged();

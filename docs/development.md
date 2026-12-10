@@ -46,12 +46,14 @@ store editions as *Foodie Time Dev*, with a menu on the watch (hold the menu but
 | Edition | switches between Lite's face and Premium's |
 | List | steps through the phone's list and made-up ones, one for each state the face can show |
 | First venue | which made-up venue is the best match, so each kind's icon can be seen |
-| Fetches | how many fetches brought an answer since the count began; select starts it again |
+| Fetches | how many brought an answer, how many did not, and how many the system cut off (or the one running now) |
+| Counted since | when the count began; select starts it again |
 | Last fetch | when, and its response code (200 is an answer, -104 no phone, -1001 HTTPS demanded) |
 | Build | the version and the commit |
 
-It also writes a line a fetch, the time and the code, to `GARMIN/Apps/LOGS/FoodieTimeDev.TXT`, which
-`make sideload` creates: without the file the watch logs nothing.
+It also logs each fetch to `GARMIN/Apps/LOGS/FoodieTimeDev.TXT`, `1405 ?` as it begins and `1405 200` as it
+ends, so a line with `?` and no code after it is a fetch the system cut off. `make sideload` creates the
+file: without it the watch logs nothing.
 
 ## Editions
 

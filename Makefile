@@ -27,6 +27,9 @@ EDITION ?= dev
 ifneq ($(findstring environment,$(origin EDITION)),)
   override EDITION := dev
 endif
+# The watch logs to this file only if it is there, so sideload creates it. The development build's
+# alone; emptied here so that one set in the shell does not reach a store edition.
+DEVICE_LOG :=
 ifeq ($(EDITION),lite)
   MANIFEST := manifest.xml
   APP := FoodieTime
@@ -36,7 +39,6 @@ else ifeq ($(EDITION),premium)
 else ifeq ($(EDITION),dev)
   MANIFEST := manifest-dev.xml
   APP := FoodieTimeDev
-  # The watch logs to this file only if it is there, so sideload creates it.
   DEVICE_LOG := $(APP).TXT
 else
   $(error EDITION must be dev, lite or premium, not "$(EDITION)")
@@ -61,8 +63,8 @@ EXPORT = $(EXPORT_DIR)/$(APP)-$(APP_VERSION).iq
 # monkeyc names the .prg files inside a bundle after the bundle, so it is built as <app>.iq
 # here and renamed after.
 EXPORT_STAGE = $(EXPORT_DIR)/.stage/$(APP)
-# An app cannot read its own version, nor the commit it was built from, and nothing shows them yet;
-# the strings are there so that a build can say which it is. So every build first writes both into a string resource,
+# An app cannot read its own version, nor the commit it was built from; the
+# development build's menu shows both. So every build first writes both into a string resource,
 # which the edition's jungle puts after the fallbacks in resources/strings. The commit, not the
 # day, so that a build is a function of its commit: the first seven hex digits of HEAD, with
 # -dirty after it when the tree differs. safe.directory because CI's container jobs run as
@@ -208,8 +210,17 @@ sideload:
 	  echo "Install attempt $$n of $(TRIES) failed; trying again in $${gap}s."; \
 	  sleep $$gap; n=$$((n+1)); gap=$$((gap*2)); \
 	done; \
-	test -z "$(DEVICE_LOG)" || tools/sideload.sh log "$(DEVICE_LOG)" || { \
-	  echo "$(OUTPUT) is installed, but its log was not created, so it will log nothing."; exit 1; }
+	test -n "$(DEVICE_LOG)" || exit 0; \
+	n=1; gap=$(BACKOFF); \
+	while :; do \
+	  tools/sideload.sh log "$(DEVICE_LOG)" && rc=0 || rc=$$?; \
+	  test $$rc -ne 0 || break; \
+	  test $$rc -eq 2 || { echo "$(OUTPUT) is installed, but its device log was not created (above)."; exit 1; }; \
+	  test $$n -lt $(TRIES) || { \
+	    echo "$(OUTPUT) is installed, but the watch did not answer the device log step after $(TRIES) attempts."; exit 1; }; \
+	  echo "Device log attempt $$n of $(TRIES) found no watch; trying again in $${gap}s."; \
+	  sleep $$gap; n=$$((n+1)); gap=$$((gap*2)); \
+	done
 
 # The store bundle: one signed .iq with a .prg for every product the manifest names. The old
 # bundle is deleted before the build, so a failed one cannot leave it at the path an upload is

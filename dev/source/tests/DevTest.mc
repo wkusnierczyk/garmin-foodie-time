@@ -50,10 +50,16 @@ class DevTest {
 
     (:test)
     static function fetchesAreCounted(logger as Test.Logger) as Boolean {
-        var counts = Fetches.count([100, 4, 2, 200, 300] as Array<Number>, 200, 600);
-        Test.assertEqual(counts.toString(), [100, 5, 2, 200, 600].toString());
-        counts = Fetches.count(counts, -104, 900);
-        Test.assertEqual(counts.toString(), [100, 5, 3, -104, 900].toString());
+        var counts = Fetches.fresh(100);
+        counts = Fetches.end(Fetches.begin(counts), 200, 400);
+        Test.assertEqual(Fetches.text(counts), "1 ok, 0 not, 0 cut off");
+        counts = Fetches.end(Fetches.begin(counts), -104, 700);
+        counts = Fetches.begin(counts);
+        Test.assertEqual(Fetches.text(counts), "1 ok, 1 not, 1 cut off");
+        Test.assertEqual(counts[Fetches.SINCE], 100);
+        Test.assertEqual(counts[Fetches.CODE], -104);
+        Test.assertEqual(counts[Fetches.TIME], 700);
+        Test.assertEqual(counts.size(), Fetches.SIZE);
         return true;
     }
 

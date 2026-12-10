@@ -7,30 +7,53 @@ import Toybox.Lang;
 
 
 // How the fetches went, for the transport spike (wkusnierczyk/garmin-foodie-time#7): counted since
-// the counts were last cleared, shown in the menu, and logged one short line each.
+// the counts were last cleared, shown in the menu, and logged in a short line each.
 (:background)
 module Fetches {
 
     const KEY = "devFetches";
 
-    // [cleared at, fetches that brought an answer, those that did not, the last one's code, its time],
-    // times in epoch seconds.
+    // The counts' places: when they were cleared; the fetches begun; those that brought an answer and
+    // those that did not; the last one's code and time. Times in epoch seconds. A fetch begun and not
+    // ended is one the system cut off, or the one running now.
+    enum {
+        SINCE, BEGUN, OK, NOT, CODE, TIME, SIZE
+    }
+
+    function fresh(now as Number) as Array<Number> {
+        return [now, 0, 0, 0, 0, 0] as Array<Number>;
+    }
+
     function read() as Array<Number> {
         var value = Storage.getValue(KEY);
-        if (value instanceof Lang.Array && value.size() == 5) {
-            return value as Array<Number>;
+        return (value instanceof Lang.Array && value.size() == SIZE) ? value as Array<Number> : fresh(Time.now().value());
+    }
+
+    // Skipped when memory is short: a count is worth less than the list written after it.
+    function write(counts as Array<Number>) as Void {
+        if (System.getSystemStats().freeMemory >= VenueStore.MARGIN) {
+            Storage.setValue(KEY, counts as Array<Storage.ValueType>);
         }
-        return [Time.now().value(), 0, 0, 0, 0] as Array<Number>;
     }
 
-    // The counts after a fetch that ended in this code.
-    function count(counts as Array<Number>, code as Number, now as Number) as Array<Number> {
-        var ok = code == 200;
-        return [counts[0], counts[1] + (ok ? 1 : 0), counts[2] + (ok ? 0 : 1), code, now] as Array<Number>;
+    function begin(counts as Array<Number>) as Array<Number> {
+        counts[BEGUN]++;
+        return counts;
     }
 
-    function clear() as Void {
-        Storage.setValue(KEY, [Time.now().value(), 0, 0, 0, 0]);
+    function end(counts as Array<Number>, code as Number, now as Number) as Array<Number> {
+        // Not counts[... ? ... : ...]++, which crashes monkeyc (SDK 9.3.0).
+        var place = (code == 200) ? OK : NOT;
+        counts[place] = counts[place] + 1;
+        counts[CODE] = code;
+        counts[TIME] = now;
+        return counts;
+    }
+
+    // "4 ok, 2 not, 1 cut off".
+    function text(counts as Array<Number>) as String {
+        var cut = counts[BEGUN] - counts[OK] - counts[NOT];
+        return counts[OK] + " ok, " + counts[NOT] + " not, " + ((cut > 0) ? cut : 0) + " cut off";
     }
 
 }
@@ -43,13 +66,23 @@ class DevService extends ListService {
         ListService.initialize();
     }
 
-    // Counted before the list is taken, which ends the service.
+    function onTemporalEvent() as Void {
+        Fetches.write(Fetches.begin(Fetches.read()));
+        log("?");
+        ListService.onTemporalEvent();
+    }
+
+    // Before the list is taken, which ends the service.
     function onList(code as Number, data as Dictionary or String or Null) as Void {
-        var now = Time.now();
-        Storage.setValue(Fetches.KEY, Fetches.count(Fetches.read(), code, now.value()) as Array<Storage.ValueType>);
-        var info = Gregorian.info(now, Time.FORMAT_SHORT);
-        System.println(info.hour.format("%02d") + info.min.format("%02d") + " " + code);
+        Fetches.write(Fetches.end(Fetches.read(), code, Time.now().value()));
+        log(code.toString());
         ListService.onList(code, data);
+    }
+
+    // "1405 ?" as a fetch begins, "1405 200" as it ends.
+    private function log(text as String) as Void {
+        var info = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        System.println(info.hour.format("%02d") + info.min.format("%02d") + " " + text);
     }
 
 }
