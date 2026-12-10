@@ -114,7 +114,7 @@ BUILD_FLAGS  := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" $(if $(RELEASE),
 TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
-.PHONY: all build sim run test sideload export fonts font-sources check-fonts \
+.PHONY: all build sim run test sideload export fonts font-sources check-fonts frames check-burn-in \
         check check-manifests check-lite test-sideload \
         check-ttf2bmp check-garmin-font-scaler clean help check-help
 
@@ -269,13 +269,16 @@ font-sources:
 	@echo "BarlowCondensed-SemiBold.ttf and OFL-BarlowCondensed.txt are Google Fonts' at $(GOOGLE_FONTS_COMMIT)."
 
 # fonts/ holds the typeface and garmin-font-scaler's configuration, on no resource path; the
-# scaler writes every resources-<family>/fonts/ from it, and fonts.md. docs/fonts.md's table is
-# copied from fonts.md.
-## Regenerate the bitmap fonts, fonts.md, fonts.sha256 and docs/fonts.md's size table (needs ttf2bmp and garmin-font-scaler)
+# scaler writes every resources-<family>/fonts/ from it, and fonts.md. tools/smooth-fonts.py then
+# puts the bitmaps' smooth edges where monkeyc looks for them, and docs/fonts.md's table is copied
+# from fonts.md.
+## Regenerate the bitmap fonts, fonts.md, fonts.sha256 and docs/fonts.md's size table (needs ttf2bmp and garmin-font-scaler) [GRAPHICS_VENV]
 fonts:
 	$(call require_tool,ttf2bmp,$(TTF2BMP_VERSION))
 	$(call require_tool,garmin-font-scaler,$(FONT_SCALER_VERSION))
+	@rm -f resources-*/fonts/*.fnt resources-*/fonts/*.png
 	@garmin-font-scaler --resources-dir . --fonts-subdir fonts --table fonts.md
+	@"$(GRAPHICS_VENV)/bin/python" tools/smooth-fonts.py resources-*/fonts/*.png
 	@python3 tools/check-font-config.py --write
 
 # Pure Python, no SDK and no font tools, so it runs on a bare clone (with Git LFS).
@@ -283,6 +286,23 @@ fonts:
 check-fonts:
 	@echo "Checking the fonts..."
 	@python3 tools/check-font-config.py
+
+# The images of the face: garmin-graphics-generator builds and runs it in the container CI uses.
+# The image is pinned by digest here and in .github/workflows.
+IMAGE := ghcr.io/wkusnierczyk/connectiq-tester@sha256:43c0f915cf5dbb721c87dabf36bcb0109ce33d42414e05c9472b53bc0b14914e
+## garmin-graphics-generator's virtual environment
+GRAPHICS_VENV ?= $(HOME)/.local/share/venvs/garmin-graphics-generator
+## The states frames draws, all without one (tools/make-frames.py names them)
+FRAMES ?=
+
+## Draw every state of the face on DEVICE into gen/frames, and a sheet of them all (needs Docker) [DEVICE FRAMES GRAPHICS_VENV]
+frames:
+	@"$(GRAPHICS_VENV)/bin/python" tools/make-frames.py --device $(DEVICE) --tool "$(GRAPHICS_VENV)/bin/garmin-graphics-generator" $(FRAMES)
+
+## Simulate a day of always-on against the burn-in protector's limits (needs Docker) [GRAPHICS_VENV]
+check-burn-in:
+	@$(SUBMAKE) --no-print-directory frames DEVICE=epix2pro47mm FRAMES=always-on
+	@"$(GRAPHICS_VENV)/bin/python" tools/aod-burnin-sim.py
 
 ## Check that the two manifests carry their pinned ids and agree on everything else
 check-manifests:

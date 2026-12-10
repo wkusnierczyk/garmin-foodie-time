@@ -132,7 +132,7 @@ Two things the phone app must do:
 
 ## 6. Layout
 
-Positions below are fractions of the screen height from the top, taken from the demo (§13) drawn at 280 px. They are a starting point for the mock, not final.
+Built as below (`source/Face.mc`, with the arithmetic in `source/utils/`), for the owner to confirm. Positions are fractions of the screen height from the top, taken from the demo (§13) drawn at 280 px. `make frames` draws every state.
 
 ### 6.1 Time and date
 
@@ -144,9 +144,12 @@ Positions below are fractions of the screen height from the top, taken from the 
 Under a thin divider at 51 %:
 
 - 61 %: category icon and venue name.
-- 71 %: rating with a star, distance, and an arrow pointing to the venue relative to north.
+- 71 %: rating with a star, distance (to 10 m below a kilometre, then to 0.1 km), and an arrow pointing to the venue relative to north.
 - 79 %: review count, and "+N more" when the list has more matches.
 - With no matches: "No matches" and the search radius.
+- Before the first list: "No data yet", "waiting for the phone".
+
+The category icons are drawn shapes: fork and knife, cup, cocktail glass, loaf, and a map pin for a kind the face does not know.
 
 The rating is coloured by band (proposed): 4.6 and above gold, 4.3 to 4.5 green, 4.0 to 4.2 blue, below 4.0 grey.
 
@@ -154,15 +157,15 @@ The rating is coloured by band (proposed): 4.6 and above gold, 4.3 to 4.5 green,
 
 - One mark per venue in the list (up to 8), on the rim at the venue's bearing from north, pointing outward.
 - The best match larger and fully opaque; the others smaller, coloured by rating band.
-- A small "N" at 12 o'clock, because every direction on the face is relative to north, not to where the user is facing: the face does not reliably get compass heading.
+- A small "N" at 12 o'clock, inside the marks' ring, so that a venue to the north does not hide it, because every direction on the face is relative to north, not to where the user is facing: the face does not reliably get compass heading.
 
 ### 6.4 Data age
 
-At 88 %, small: "synced N min ago", from the position fix time in the payload. Proposed: from 15 minutes on, the card is dimmed; from 60 minutes on, the face shows "No recent data" instead of the card.
+At 86 %, small: "synced N min ago", from the position fix time in the payload. Proposed: from 15 minutes on, the card is dimmed; from 60 minutes on, the face shows "No recent data" instead of the card, and no marks. A failed fetch dims the card at once, whatever its age, until one succeeds (§5). On a MIP screen's 64 colours a dimmed card is light grey, and loses its bands.
 
 ### 6.5 Always-on
 
-On AMOLED, always-on must stay under 10 % lit pixels and move against burn-in. Proposed: the time, and the best match's rating and distance only, outlined, with a periodic shift. Not designed yet. On MIP the low-power face is the full face, redrawn once a minute.
+On AMOLED, always-on must stay under 10 % lit pixels and move against burn-in. Built, for the owner to confirm: the time in hollow digits, and the best match's star, rating and distance, where they stand awake, under a checkerboard whose pixels swap every minute. The periodic shift first proposed does not do: in a search of shifts of up to 12 px, three consecutive minutes always had pixels in common, where one minute's strokes cross another's. The checkerboard is Heartrate Time's, where the owner also chose a time that stands still. A simulated day (`make check-burn-in`, which also holds a frame of the face to it) lights at most 2.5 % of the screen, and no pixel for more than a minute. On MIP the low-power face is the full face, redrawn once a minute.
 
 ### 6.6 Input
 
@@ -226,7 +229,7 @@ Cost control (proposed): the phone app queries only after the user has moved mor
 
 ## 12. Editions
 
-Per the playbook, the repository is laid out for Lite and Premium from the first commit. What goes into each is open (§14). Proposed starting point: Lite with one venue type and the best match only; Premium with all types, the bezel marks and the alert settings.
+Per the playbook, the repository is laid out for Lite and Premium from the first commit. What goes into each is open (§14). Proposed starting point: Lite with one venue type and the best match only; Premium with all types, the bezel marks and the alert settings. On the watch, built so: the marks are Premium's, and the two faces are otherwise the same. The venue types and the alerts are the phone app's to split.
 
 ## 13. Demo
 
@@ -250,7 +253,9 @@ It predates the playbook's default mock layout (`reference/mocks.md`, 2026-11-21
 | Background payload size limit | Spike | The largest `makeWebRequest` response the background service handles on both target devices |
 | Lite and Premium split | Open | §12 |
 | Typeface for the time | Built as proposed, for the owner to confirm | Barlow Condensed SemiBold, the demo's, its digits in cells of one width |
-| AMOLED always-on face | Open | §6.5 |
+| AMOLED always-on face | Built, for the owner to confirm | §6.5 |
+| AM or PM on a 12-hour watch | Open | The face shows neither |
+| Feet and miles | Open | The face shows metres and kilometres whatever the watch's units |
 | Glance or widget with the full list | Later | §6.6 |
 | More venue types | Later | Ice cream, wine bars, and so on, as the provider's categories allow |
 

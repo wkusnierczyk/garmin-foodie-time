@@ -12,3 +12,6 @@ The list widens after the first version. A new product needs its line in both ma
 (`make check-manifests`), its definition from the SDK manager, and, if its screen is new, a target in
 `fonts/resolutions.json` and `make fonts` (`make check-fonts` refuses a product whose screen has no
 fonts).
+
+On the fēnix 7X the face uses the screen's 64 colours, picked one by one (`source/utils/Colours.mc`), and
+is drawn whole with the wrist down too: a MIP screen has no burn-in and no always-on face of its own.

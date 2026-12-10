@@ -1,0 +1,10 @@
+# The capture build (tools/make-frames.py), and nothing else. Between monkey.jungle and the edition's jungle, which
+# stays last (monkey.jungle says why):
+#
+#   monkeyc -f "monkey.jungle;graphics.jungle;premium.jungle" ...
+#
+# It puts capture/Now.mc, a fixed clock and a made-up list, in the place of source/Now.mc's (:live)
+# functions. Without the exclusion, or with capture/ on another build's path, the build stops on a
+# redefinition.
+base.sourcePath = $(base.sourcePath);capture;sample
+base.excludeAnnotations = $(base.excludeAnnotations);live

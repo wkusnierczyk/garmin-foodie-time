@@ -4,13 +4,13 @@ A Garmin Connect IQ watch face that shows the ratings of venues near you: restau
 and bakeries.
 
 - The best nearby match: what it is, its name, its rating, how far it is and in which direction.
-- Marks around the rim point to the next matches.
+- Marks around the rim point to the next matches (Premium).
 - The age of the data, always: the watch shows what the phone found, as of when the phone found it.
 - You choose the venue types, the minimum rating and reviews and the search radius in the companion
   phone app, which also alerts you when you pass an exceptionally rated place.
 
-Status: in development; not in the Connect IQ store. The phone app does not exist yet, so the face
-has no data of its own to show.
+Status: in development; not in the Connect IQ store. The phone app does not exist yet, so on
+a watch the face says "No data yet".
 
 ## Build
 
