@@ -26,6 +26,7 @@ What these need is in [Development](docs/development.md).
 
 - [Devices](docs/devices.md): the supported watches, and why these.
 - [Fonts](docs/fonts.md): the typeface, its licence and its size on each screen.
+- [Graphics](docs/graphics.md): the launcher icon.
 - [Development](docs/development.md): build, sideload, test, the two editions and the layout.
 - [Design](design/DESIGN.md): what is decided, what is proposed and what is open.
 - [Browser demo](design/demo/index.html) of the face, a simulated city and the phone app's settings:

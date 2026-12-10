@@ -83,6 +83,7 @@ is not its own.
 | `capture/` | a fixed moment, for `make frames` alone |
 | `fonts/` | the typeface and the font tools' configuration |
 | `resources/`, `resources-round-*/` | strings, properties, drawables, and the fonts for each screen |
+| `resources-icon-*/` | the launcher icon at each size ([Graphics](graphics.md)) |
 | `tools/` | the checks and generators `make` runs |
 
 ## Seeing it
