@@ -9,3 +9,5 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release workflow (#2) parses.
 
 - The project: two editions, Lite and Premium, from one source tree, for the epix Pro (Gen 2) 47 mm
   and the fēnix 7X.
+- The list of venues: fetched from the phone every 5 minutes by the background service, checked, and
+  kept on the watch, the last good one through any failure.

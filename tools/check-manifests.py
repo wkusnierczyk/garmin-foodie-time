@@ -29,8 +29,8 @@ PINNED = {
     LITE: '3d3113b6-f5b5-41e3-b711-80ef95a7f732',
     PREMIUM: 'a72b40bc-e4b9-411a-849c-bbc6503ed28e',
 }
-# None yet: the background fetch (#3) brings its own.
-PERMISSIONS = []
+# For the background service, which fetches the list (source/ListService.mc).
+PERMISSIONS = ['Background', 'Communications']
 JUNGLES = {'lite.jungle': LITE, 'premium.jungle': PREMIUM}
 
 fail = []
