@@ -19,6 +19,19 @@ make check                       # every consistency check that needs no SDK
 Every build is signed. `DEV_KEY` defaults to `../garmin-keys/developer_key`, beside the checkout; the
 SDK's documentation says how to make one. The key never enters the repository.
 
+## A list without a phone
+
+The face asks for its list at `http://127.0.0.1:17590/list`, which is the phone for a watch and this
+computer for the simulator. `tools/serve-list.py` answers there with the browser demo's fictional
+venues:
+
+```sh
+tools/serve-list.py &            # --state empty, one, malformed or error; --age 20 for an old one
+make run                         # then Simulation > Background Scheduled Event in the simulator
+```
+
+If the simulator refuses plain HTTP, turn off *Settings > Use Device HTTPS Requirements*.
+
 ## Editions
 
 One source tree builds two apps, each with its own manifest, application id and name.

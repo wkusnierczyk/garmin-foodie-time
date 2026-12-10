@@ -89,22 +89,46 @@ Three candidates, to be settled by a spike on the owner's watch and phone before
 | Option | How | For | Against |
 |:--|:--|:--|:--|
 | A. Push | Phone app sends with the Connect IQ Mobile SDK; the face's background service receives it in `onPhoneAppMessage` | No polling, no server | Reported unreliable in the background on real devices: the message arrives as `null` (fēnix 8, Android 16), and doubts whether the event wakes the service at all (FR265, CIQ 5.2) |
-| B. Pull from the phone | The face's background service calls `makeWebRequest` to a small HTTP server inside the phone app on `127.0.0.1` | Uses the path faces already use for weather and similar data; no server | Believed to work on Android, not yet confirmed *(to verify)*; unlikely on iOS, where the phone app cannot keep a server running in the background |
+| B. Pull from the phone *(the watch's side is built, `source/ListService.mc`)* | The face's background service calls `makeWebRequest` to a small HTTP server inside the phone app on `127.0.0.1` | Uses the path faces already use for weather and similar data; no server | Believed to work on Android, not yet confirmed *(to verify)*; unlikely on iOS, where the phone app cannot keep a server running in the background |
 | C. Pull from a backend | The phone app uploads the short list to a backend; the face fetches it with `makeWebRequest` and a device token | Works on both phone platforms | A server to run and pay for; location-derived data leaves the phone (§11) |
 
 Proposed order of preference: B on Android, C where B fails; A only if the spike shows it reliable. The owner's phone platform (§14) decides which is tried first.
+
+B and C are one implementation on the watch, with another address (and, for C, a token), so building B's side first does not prejudge the spike.
 
 A no-companion-app mode, using a location the watch already has, is in §14 as an open question.
 
 ## 5. Payload
 
-Proposed:
+Built as follows (`source/utils/Venues.mc`, `source/VenueStore.mc`); the phone app writes to this contract.
 
 - At most 8 venues, ranked, best first.
 - Per venue, as a compact array: category code, name (at most 18 characters, truncated on the phone), rating × 10 as an integer, review count, distance in metres, bearing in degrees from north.
-- Per list: the time of the phone's position fix (epoch seconds), and the settings revision it was computed with.
-- Stored on the watch as one value per venue plus one header value, each well under 372 bytes, the size proved safe in `reference/storage.md`. Writes are skipped when free memory is below the playbook's margin.
+- Per list: the time of the phone's position fix (epoch seconds), the settings revision it was computed with, the search radius (the "No matches" line shows it, §6.2) and how many venues matched in all ("+N more").
+- Stored on the watch as one value per venue plus one header value, each well under 372 bytes, the size proved safe in `reference/storage.md`. Writes are skipped when free memory is below the playbook's margin. The header is written last, and the venues to the set of keys the stored list does not use, so the face never reads half a list.
 - An empty list is valid and means "no matches"; a missing or unparseable list keeps the previous one and marks it stale.
+
+As JSON, an object with these members, every number a whole one:
+
+| Member | Holds | Refused when |
+|:--|:--|:--|
+| `v` | the format, 1 | not 1 |
+| `t` | the position fix, epoch seconds | not above 0, or more than 5 minutes ahead of the watch's clock |
+| `s` | the settings revision | missing |
+| `r` | the search radius, metres | not above 0 |
+| `n` | how many venues matched, those not sent included; may be left out, but not null | below the rows sent |
+| `l` | the venues, each `[category, name, rating × 10, reviews, distance, bearing]` | any one venue has an empty name, a rating outside 0 to 50, reviews or a distance below 0, or a member missing |
+
+```json
+{"v":1,"t":1796940000,"s":3,"r":400,"n":2,"l":[[1,"Ramen Kaze",47,902,99,210],[4,"Sauerteig & Co",48,520,157,153]]}
+```
+
+Category codes: 1 restaurant, 2 café, 3 bar, 4 bakery. A code the face does not know is drawn with a general mark, so that a newer phone app can know more kinds.
+
+Two things the phone app must do:
+
+- **Renew `t` while the user stays put**, whenever it confirms the position. The age on the face (§6.4) is `t`'s, and an hour at one table must not end in "No recent data".
+- **Change `t` or `s` whenever the list changes.** The watch takes a list with both unchanged for the one it has, and writes nothing.
 
 ## 6. Layout
 
