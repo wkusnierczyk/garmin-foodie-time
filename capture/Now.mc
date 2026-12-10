@@ -13,7 +13,7 @@ module Now {
     }
 
     function is24Hour() as Boolean {
-        return true;
+        return Frame.IS_24_HOUR;
     }
 
     // Always-on is the simulator's Display Mode, which needs its window: forced here instead,
@@ -23,7 +23,11 @@ module Now {
     }
 
     function list() as [Venues.List?, Number] {
-        return [Sample.list(Frame.STATE, Frame.MOMENT - Frame.AGE, Frame.FIRST), Frame.FAILURE];
+        var list = Sample.list(Frame.STATE, Frame.MOMENT - Frame.AGE, Frame.FIRST);
+        if (list != null && Frame.BEARING >= 0) {
+            list.venues[0].bearing = Frame.BEARING;
+        }
+        return [list, Frame.FAILURE];
     }
 
 }

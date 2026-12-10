@@ -35,7 +35,11 @@ FRAMES = {
     'failed': {'FAILURE': -104},
     'old': {'AGE': 90 * 60},
     'never': {'STATE': 'Sample.NEVER'},
+    'north': {'BEARING': 0},
+    'south-west': {'BEARING': 205},
+    'twelve-hour': {'IS_24_HOUR': 'false', 'MOMENT': 1796894100},
     'always-on': {'ALWAYS_ON': 'true'},
+    'always-on-stale': {'ALWAYS_ON': 'true', 'AGE': 20 * 60},
     'always-on-never': {'ALWAYS_ON': 'true', 'STATE': 'Sample.NEVER'},
 }
 
@@ -107,6 +111,7 @@ def main():
     if unknown:
         parser.error(f'no such frame: {", ".join(sorted(unknown))}')
     args.out.mkdir(parents=True, exist_ok=True)
+    (ROOT / 'gen').mkdir(exist_ok=True)
     names = args.names or list(FRAMES)
     with ThreadPoolExecutor(args.jobs) as pool:
         paths = list(pool.map(lambda n: capture(n, args.device, args.out, args.tool), names))

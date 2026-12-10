@@ -96,6 +96,16 @@ def main():
     print(f'The time of the frame\'s minute: {int(got.sum())} pixels lit in it, {off} different here.')
     if off > 0.01 * got.sum():
         sys.exit('The placing here is not the face\'s: nothing below would mean anything.')
+    # What the simulation takes for granted, held by the frame: the face's own checkerboard covers
+    # everything it draws, so that no pixel of the other half is lit, and nothing is lit above or below it.
+    glass = np.hypot(X - (SIDE - 1) / 2, Y - (SIDE - 1) / 2) < 0.47 * SIDE
+    lit = (frame > LIT) & glass
+    uncovered = int((lit & ~board(moment // 60)).sum())
+    beyond = int(lit[:px(60)].sum() + lit[px(215):].sum())
+    print(f'In the frame, {uncovered} pixels are lit that the checkerboard should black, and {beyond} outside its band.')
+    if uncovered or beyond:
+        sys.exit('FAIL the face draws something in always-on that its checkerboard does not cover.')
+
     # The frame shows half of the line's pixels; the other half is taken to be lit wherever a
     # neighbour is, which is more than the face lights.
     line = np.zeros((SIDE, SIDE), bool)

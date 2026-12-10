@@ -157,15 +157,15 @@ The rating is coloured by band (proposed): 4.6 and above gold, 4.3 to 4.5 green,
 
 - One mark per venue in the list (up to 8), on the rim at the venue's bearing from north, pointing outward.
 - The best match larger and fully opaque; the others smaller, coloured by rating band.
-- A small "N" at 12 o'clock, because every direction on the face is relative to north, not to where the user is facing: the face does not reliably get compass heading.
+- A small "N" at 12 o'clock, inside the marks' ring, so that a venue to the north does not hide it, because every direction on the face is relative to north, not to where the user is facing: the face does not reliably get compass heading.
 
 ### 6.4 Data age
 
-At 88 %, small: "synced N min ago", from the position fix time in the payload. Proposed: from 15 minutes on, the card is dimmed; from 60 minutes on, the face shows "No recent data" instead of the card, and no marks. A failed fetch dims the card at once, whatever its age, until one succeeds (§5). On a MIP screen's 64 colours a dimmed card is light grey, and loses its bands.
+At 86 %, small: "synced N min ago", from the position fix time in the payload. Proposed: from 15 minutes on, the card is dimmed; from 60 minutes on, the face shows "No recent data" instead of the card, and no marks. A failed fetch dims the card at once, whatever its age, until one succeeds (§5). On a MIP screen's 64 colours a dimmed card is light grey, and loses its bands.
 
 ### 6.5 Always-on
 
-On AMOLED, always-on must stay under 10 % lit pixels and move against burn-in. Built, for the owner to confirm: the time in hollow digits, and the best match's star, rating and distance, where they stand awake, under a checkerboard whose pixels swap every minute. The periodic shift first proposed does not do: in a search of shifts of up to 12 px, three consecutive minutes always had pixels in common, where one minute's strokes cross another's. The checkerboard is Heartrate Time's, where the owner also chose a time that stands still. A simulated day (`make check-burn-in`) lights at most 2.5 % of the screen, and no pixel for more than a minute. On MIP the low-power face is the full face, redrawn once a minute.
+On AMOLED, always-on must stay under 10 % lit pixels and move against burn-in. Built, for the owner to confirm: the time in hollow digits, and the best match's star, rating and distance, where they stand awake, under a checkerboard whose pixels swap every minute. The periodic shift first proposed does not do: in a search of shifts of up to 12 px, three consecutive minutes always had pixels in common, where one minute's strokes cross another's. The checkerboard is Heartrate Time's, where the owner also chose a time that stands still. A simulated day (`make check-burn-in`, which also holds a frame of the face to it) lights at most 2.5 % of the screen, and no pixel for more than a minute. On MIP the low-power face is the full face, redrawn once a minute.
 
 ### 6.6 Input
 

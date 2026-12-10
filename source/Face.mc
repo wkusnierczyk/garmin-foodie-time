@@ -109,7 +109,7 @@ class Face extends WatchUi.WatchFace {
     }
 
     // The demo's dial: a tick a minute, longer every five, and the N that says what the marks and
-    // the arrow are relative to.
+    // the arrow are relative to, inside the marks' ring, so that a venue to the north does not hide it.
     private function drawRim(dc as Graphics.Dc) as Void {
         var centre = _side / 2.0;
         for (var i = 0; i < 60; i++) {
@@ -120,7 +120,7 @@ class Face extends WatchUi.WatchFace {
             var to = Geometry.polar(centre, 6 * i, centre - px(hour ? 13 : 9));
             dc.drawLine(from[0], from[1], to[0], to[1]);
         }
-        text(dc, _side / 2, 27, _small, "N", Colours.GREY, false);
+        text(dc, _side / 2, 35, _small, "N", Colours.GREY, false);
     }
 
     // The best match's last, over the others.
@@ -153,7 +153,7 @@ class Face extends WatchUi.WatchFace {
             drawValues(dc, best, true, dim);
             text(dc, middle, 222, _small, VenueText.reviews(best.reviews, list.total - 1), Colours.FAINT, dim);
         }
-        text(dc, middle, 246, _small, VenueText.age(Card.age(list, epoch)), Colours.FAINT, false);
+        text(dc, middle, 242, _small, VenueText.age(Card.age(list, epoch)), Colours.FAINT, false);
     }
 
     // The kind's icon and the name, centred together; a name too wide for the screen is cut.
