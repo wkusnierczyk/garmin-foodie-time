@@ -15,3 +15,4 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release workflow (#2) parses.
   data, and an always-on face on AMOLED. Premium adds the marks on the rim for the next matches.
 - The development build, `make build`'s default: the same face with a menu on the watch that switches
   the edition, shows made-up lists in every state and counts the fetches. Never in the store.
+- The launcher icon: a gold map pin with a star.

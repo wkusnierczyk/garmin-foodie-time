@@ -16,3 +16,10 @@ project.typecheck = 3
 # The default sourcePath globs recursively from the project root, which sweeps in any .mc file
 # under .dev/. Name the directory explicitly.
 base.sourcePath = source
+
+# BEGIN generated launcher icon mapping -- garmin-graphics-generator
+# Launcher icon size is per device, not per device family.
+# Regenerate with: garmin-graphics-generator icons -R tools/launcher_icon.py --readme docs/graphics.md --readme-anchor 'Each supported product is mapped to the icon its device asks for'
+epix2pro47mm.resourcePath = $(epix2pro47mm.resourcePath);resources-icon-60
+fenix7x.resourcePath = $(fenix7x.resourcePath);resources-icon-40
+# END generated launcher icon mapping

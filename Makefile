@@ -121,7 +121,7 @@ BUILD_FLAGS  := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" $(if $(RELEASE),
 TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
-.PHONY: all build sim run test sideload export fonts font-sources check-fonts frames check-burn-in \
+.PHONY: all build sim run test sideload export fonts font-sources check-fonts frames check-burn-in icons check-icons \
         check check-manifests check-store test-sideload \
         check-ttf2bmp check-garmin-font-scaler clean help check-help
 
@@ -322,6 +322,20 @@ frames:
 check-burn-in:
 	@$(SUBMAKE) --no-print-directory frames DEVICE=epix2pro47mm FRAMES=always-on
 	@"$(GRAPHICS_VENV)/bin/python" tools/aod-burnin-sim.py
+
+# The launcher icons: their size is a per-device property, so the icons and the per-product
+# mapping in monkey.jungle are generated from the manifest and the device definitions.
+ICONS_TOOL = "$(GRAPHICS_VENV)/bin/garmin-graphics-generator" icons --readme docs/graphics.md \
+  --readme-anchor 'Each supported product is mapped to the icon its device asks for'
+
+## Regenerate the launcher icons, their mapping in monkey.jungle and docs/graphics.md's table [GRAPHICS_VENV]
+icons:
+	@$(ICONS_TOOL) -R tools/launcher_icon.py
+
+## Check the launcher icons, their mapping, and their pixels against the renderer [GRAPHICS_VENV]
+check-icons:
+	@$(ICONS_TOOL) --check
+	@"$(GRAPHICS_VENV)/bin/python" tools/launcher_icon.py
 
 ## Check that the manifests carry their pinned ids and agree on everything else
 check-manifests:
