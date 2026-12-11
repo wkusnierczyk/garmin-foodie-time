@@ -18,7 +18,7 @@ this repository ([Phone app](docs/phone.md)); whether a watch reaches it reliabl
 ```sh
 make build      # FoodieTimeDev.prg, the development build, for the epix Pro (Gen 2) 47 mm
 make sideload   # build for the watch connected by USB and copy it over
-make phone-install  # build the Android app and install it on the phone connected by USB
+make phone-install  # build the Android app and install it on the phone, by USB or Wi-Fi debugging
 make help       # every target and variable
 ```
 

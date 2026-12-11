@@ -5,11 +5,20 @@ buzzes near a top place. Android 12 or newer.
 
 ## Install
 
-Switch on *USB debugging* in the phone's developer options, connect the phone, and:
+In the phone's developer options, switch on *USB debugging* and connect the phone by cable, or switch
+on *Wireless debugging* with the phone on the computer's network. Then:
 
 ```sh
 make phone-install      # needs a JDK, 17 or newer, and the Android SDK in ANDROID_HOME
 ```
+
+It installs on the one phone adb has, on USB or on Wi-Fi; an emulator does not count. When there is
+none, it restarts adb once, since a phone paired for Wi-Fi debugging often reconnects only after that
+(the restart also drops anything else adb was connected to), then waits `PHONE_WAIT` seconds, 60 by
+default. A phone never paired for Wi-Fi needs it once: *Wireless debugging > Pair device with pairing
+code*, then `adb pair <address>:<port> <code>` with what the phone shows. With several phones, name one:
+`make phone-install PHONE=<serial>`, a serial from `adb devices` or the `<address>:<port>` the phone
+shows under *Wireless debugging*.
 
 Then, on the phone:
 
