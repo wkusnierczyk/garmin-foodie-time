@@ -227,7 +227,7 @@ Proposed: Google Places for the owner's prototype; revisit before any store rele
 
 Cost control (proposed): the phone app queries only after the user has moved more than about 150 m from the last query point, and the watch's 5-minute polls read the phone's current list, never the provider.
 
-Built (`Queries.kt`, `GooglePlaces.kt`), beyond that: each query asks 200 m further than the radius, so that nothing is missed on the way to the next; a position has moved only as far as its own error leaves no doubt about; none is sent faster than 7 m/s, in a vehicle, whether the phone says the speed or two positions do; a failure doubles the wait, up to half an hour; an answer is good for 12 hours; and at most 100 are sent in a day and 900 in a calendar month, under the 1,000 that were free on 2026-12-10 (#10). The count is kept through restarts.
+Built (`Queries.kt`, `GooglePlaces.kt`), beyond that: each query asks 200 m further than the radius, or than the alert distance if that is larger, so that nothing is missed on the way to the next; a position has moved only as far as its own error leaves no doubt about; none is sent faster than 7 m/s, in a vehicle, whether the phone says the speed or two positions do; a failure doubles the wait, up to half an hour; an answer is good for 12 hours; and at most 100 are sent in a day and 900 in a calendar month, under the 1,000 that were free on 2026-12-10 (#10). The count is kept through restarts.
 
 One query brings at most 20 venues, the most popular, and there is no second page. In a dense street more may match than the list and "+N more" say. One query for each kind of venue would bring up to 20 of each, at as many times the cost: open (§14).
 

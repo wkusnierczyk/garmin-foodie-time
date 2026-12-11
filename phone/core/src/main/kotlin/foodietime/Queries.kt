@@ -14,7 +14,7 @@ object Queries {
     /** Metres walked before the next question. */
     const val MOVED = 150
 
-    /** Metres each question asks beyond the radius: the walk to the next one, and a usual position's vagueness. */
+    /** Metres each question asks beyond what the settings reach: the walk to the next one, and a usual position's vagueness. */
     const val MARGIN = 200
 
     /** Seconds between two questions, so that a hand on the settings does not ask one a second. */
@@ -37,18 +37,18 @@ object Queries {
     fun next(fix: Fix, settings: Settings, answered: Query?, asked: Long?, failures: Int, now: Long): Query? {
         if (settings.kinds.isEmpty() || (fix.speed ?: 0.0) > DRIVEN) return null
         if (asked != null && soon(asked, now, APART shl failures.coerceIn(0, 10))) return null
-        val good = answered != null && now - answered.time in 0 until OLD && covers(answered, fix, settings)
-        return if (good) null else Query(fix.position, settings.radius + MARGIN, settings.kinds, now)
+        val good = answered != null && now - answered.time in 0 until OLD && covers(answered, fix, settings.kinds, settings.reach)
+        return if (good) null else Query(fix.position, settings.reach + MARGIN, settings.kinds, now)
     }
 
     /**
-     * Whether the answer to [answered] holds all that [settings] ask for around [fix]. A position is taken to
-     * have moved only as far as it is sure to have: one that jumps about between two cell towers would
-     * otherwise ask at every jump.
+     * Whether the answer to [answered] holds every venue of [kinds] within [reach] metres of [fix]. A position is
+     * taken to have moved only as far as it is sure to have: one that jumps about between two cell towers
+     * would otherwise ask at every jump.
      */
-    fun covers(answered: Query, fix: Fix, settings: Settings): Boolean {
+    fun covers(answered: Query, fix: Fix, kinds: Set<Kind>, reach: Int): Boolean {
         val moved = (answered.position.distanceTo(fix.position) - fix.accuracy).coerceAtLeast(0.0)
-        return answered.kinds.containsAll(settings.kinds) && moved + settings.radius <= answered.radius - (MARGIN - MOVED)
+        return answered.kinds.containsAll(kinds) && moved + reach <= answered.radius - (MARGIN - MOVED)
     }
 
     /** Whether [now] is less than [wait] seconds, and at most half an hour, after [then]. A clock set back ends the wait. */

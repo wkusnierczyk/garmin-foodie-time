@@ -41,6 +41,16 @@ class QueriesTest {
     }
 
     @Test
+    fun `alerts that reach beyond the list are asked for`() {
+        val far = Settings(radius = 100, alertDistance = 200)
+        val query = assertNotNull(next(with = far, answered = null))
+        assertEquals(400, query.radius)
+        assertNull(next(metres = 140.0, with = far, answered = query.copy(time = NOW)))
+        assertNotNull(next(metres = 180.0, with = far, answered = query.copy(time = NOW)))
+        assertEquals(300, next(with = far.copy(alerts = false), answered = null)?.radius)
+    }
+
+    @Test
     fun `an answer grows old`() {
         assertNull(next(now = NOW + Queries.OLD - 1))
         assertNotNull(next(now = NOW + Queries.OLD))

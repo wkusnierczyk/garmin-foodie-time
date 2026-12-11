@@ -33,6 +33,7 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.URI
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 
 /** The whole way, from a position to the answer the watch gets, over a real socket. */
@@ -158,8 +159,8 @@ class FollowServiceTest {
         assertEquals(Budget(), Store.of(context).budget)
     }
 
-    /** A stand-in for Google that gives [answer], until [test] ends. */
-    private fun withGoogle(answer: String, test: (asked: AtomicInteger) -> Unit) {
+    /** A stand-in for Google that gives [answer] once [wait] is over, until [test] ends. */
+    private fun withGoogle(answer: String, wait: CountDownLatch = CountDownLatch(0), test: (asked: AtomicInteger) -> Unit) {
         val asked = AtomicInteger()
         val google = ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
         Thread {
@@ -170,6 +171,7 @@ class FollowServiceTest {
                         while (!head.endsWith("\r\n\r\n")) head.append(it.getInputStream().read().toChar())
                         repeat(Regex("(?i)content-length: (\\d+)").find(head)!!.groupValues[1].toInt()) { _ -> it.getInputStream().read() }
                         asked.incrementAndGet()
+                        wait.await()
                         it.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: ${answer.length}\r\nConnection: close\r\n\r\n$answer".toByteArray())
                     }
                 }
@@ -197,6 +199,32 @@ class FollowServiceTest {
             walk(here)
             Thread.sleep(200)
             assertEquals(1, asked.get())
+        }
+    }
+
+    @Test
+    fun `an answer after it is switched off buzzes nothing`() {
+        val place =
+            """{"id":"p","displayName":{"text":"Nirgends"},"location":{"latitude":47.0001,"longitude":8.0},"primaryType":"cafe","rating":4.9,"userRatingCount":90}"""
+        fun alerts() = notifications.allNotifications.count { it.channelId == "alerts" }
+        for (stopped in listOf(false, true)) {
+            val wait = CountDownLatch(1)
+            Store.of(context).budget = Budget()
+            withGoogle("""{"places":[$place]}""", wait) { asked ->
+                Store.of(context).save(Config(google = true, key = "k$stopped"))
+                start()
+                ShadowSystemClock.advanceBy(Duration.ofMinutes(1))
+                walk(here)
+                until("the question") { asked.get() == 1 }
+                if (stopped) service!!.destroy()
+                wait.countDown()
+                if (stopped) Thread.sleep(300) else until("the alert") { alerts() == 1 }
+                shadowOf(Looper.getMainLooper()).idle()
+                assertEquals(if (stopped) 0 else 1, alerts())
+                if (!stopped) service!!.destroy()
+                service = null
+                context.getSystemService(NotificationManager::class.java).cancelAll()
+            }
         }
     }
 

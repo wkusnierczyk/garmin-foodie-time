@@ -163,16 +163,23 @@ class FollowService : Service() {
         publish()
     }
 
+    /** On the network's thread; what comes of it is dealt with on the main one, if the service is still there. */
     private fun ask(source: VenueSource, query: Query) {
-        try {
-            act(tracker.onAnswer(query, source.venues(query)))
-        } catch (e: IOException) {
-            tracker.onFailure(query, e.message ?: e.javaClass.simpleName)
-            publish()
-        } catch (e: RuntimeException) {
-            // A fault here must not end the service, which the system would restart to ask again.
-            Log.e(TAG, "reading an answer", e)
-            tracker.onFailure(query, e.javaClass.simpleName)
+        val done: () -> Unit =
+            try {
+                val found = source.venues(query)
+                ({ act(tracker.onAnswer(query, found)) })
+            } catch (e: IOException) {
+                ({ tracker.onFailure(query, e.message ?: e.javaClass.simpleName) })
+            } catch (e: RuntimeException) {
+                // A fault here must not end the service, which the system would restart to ask again.
+                Log.e(TAG, "reading an answer", e)
+                ({ tracker.onFailure(query, e.javaClass.simpleName) })
+            }
+        mainExecutor.execute {
+            // Switched off meanwhile: nothing may buzz any more.
+            if (ended) return@execute
+            done()
             publish()
         }
     }
@@ -196,8 +203,6 @@ class FollowService : Service() {
     }
 
     private fun publish() {
-        // A question still out when the service ended comes back here.
-        if (ended) return
         val on = getSystemService(LocationManager::class.java).isLocationEnabled
         Status.now.update { it.copy(view = tracker.view(), locationOn = on) }
     }

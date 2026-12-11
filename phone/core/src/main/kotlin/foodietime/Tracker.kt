@@ -95,7 +95,7 @@ class Tracker(settings: Settings, private var budget: Budget, private var revisi
      */
     private fun matches(at: Fix): List<Match>? {
         val query = answered ?: return null
-        return Ranking.rank(venues, settings, at.position).takeIf { it.isNotEmpty() || Queries.covers(query, at, settings) }
+        return Ranking.rank(venues, settings, at.position).takeIf { it.isNotEmpty() || Queries.covers(query, at, settings.kinds, settings.radius) }
     }
 
     /** Metres a second from one fix to the next, for a provider that does not say; null when they are too far apart to tell. */

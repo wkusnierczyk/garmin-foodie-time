@@ -95,9 +95,7 @@ class ListServerTest {
         assertFailsWith<IOException> { ListServer(port, { null }).start() }
         get()
         server.stop()
-        val again = ListServer(port, { null })
-        again.start()
-        again.stop()
+        repeat(50) { ListServer(port, { null }).run { start().also { Thread.sleep(2) }.also { stop() } } }
     }
 
     @Test

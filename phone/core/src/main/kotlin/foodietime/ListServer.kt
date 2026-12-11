@@ -29,6 +29,7 @@ class ListServer(
     private val timeout: Long = TIMEOUT,
 ) {
     private var socket: ServerSocket? = null
+    private var accepting: Thread? = null
 
     /** The port listened on, for a server started on port 0. */
     val boundPort: Int get() = socket?.localPort ?: -1
@@ -47,13 +48,16 @@ class ListServer(
             throw e
         }
         socket = server
-        Thread({ accept(server) }, "list-server").apply { isDaemon = true }.start()
+        accepting = Thread({ accept(server) }, "list-server").apply { isDaemon = true; start() }
     }
 
+    /** The port is free again when this returns: Linux keeps it until the thread waiting on it has woken. */
     @Synchronized
     fun stop() {
         socket?.close()
         socket = null
+        accepting?.join(LONGEST_STOP)
+        accepting = null
     }
 
     private fun accept(server: ServerSocket) {
@@ -159,6 +163,7 @@ class ListServer(
         private const val BACKLOG = 8
         private const val WORKERS = 4
         const val TIMEOUT = 5000L
+        private const val LONGEST_STOP = 1000L
         private const val LONGEST_HEAD = 8192
     }
 }

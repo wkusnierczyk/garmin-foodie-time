@@ -13,6 +13,9 @@ data class Settings(
     val alertRating: Int = 47,
     val alertDistance: Int = 75,
 ) {
+    /** How far around the user venues matter, in metres: an alert may reach beyond the list. */
+    val reach: Int get() = if (alerts) maxOf(radius, alertDistance) else radius
+
     /** These settings with every value among those the screen offers, whatever was stored. */
     fun valid(): Settings =
         copy(
