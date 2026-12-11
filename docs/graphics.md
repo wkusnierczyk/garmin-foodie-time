@@ -17,7 +17,8 @@ Each supported product is mapped to the icon its device asks for:
 | fenix7x      | 40 x 40 |
 
 Both need [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator)
-0.8.1 or newer in `GRAPHICS_VENV`, and the SDK manager's device definitions.
+0.8.1 or newer in `GRAPHICS_VENV`. `make icons` also needs the SDK manager's device definitions, and
+`make check-icons` compares the mapping with them where they are present.
 
 ## The face
 

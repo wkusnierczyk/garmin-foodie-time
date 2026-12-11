@@ -39,7 +39,9 @@ jobs:
         run: |
           image=$(sed -nE 's/^IMAGE := (.*)/\1/p' Makefile)
           test -n "$image"
-          ! grep -hoE 'ghcr\.io/wkusnierczyk/connectiq-tester@sha256:[0-9a-f]+' .github/workflows/*.yml | grep -vxF "$image"
+          used=$(sed -nE 's/^ *image: *([^ ]*connectiq-tester[^ ]*).*/\1/p' .github/workflows/*.yml)
+          echo "$used"
+          test "$(echo "$used" | sort -u)" = "$image"
 
       # The Pillow the icons were drawn with: the check compares pixels.
       - name: garmin-graphics-generator

@@ -14,7 +14,7 @@
 #   - who can push a v* tag, which is who can sign a release. Before adding a collaborator, add a
 #     tag ruleset restricting v*.
 #
-# What the owner sets up before the first tag is in docs/development.md, "Releases". Every action is
+# What the owner sets up before the first tag is in docs/development.md, "CI and releases". Every action is
 # pinned to a commit SHA, the same as build.yml's. Uploading to the Connect IQ store stays manual: its
 # first step publishes, and uses the version number up.
 name: release
@@ -65,7 +65,7 @@ jobs:
       - name: Check the tag against the manifests, CHANGELOG.md and the store texts
         id: check
         run: |
-          tools/release-notes.py "$GITHUB_REF_NAME" -o notes.md -b bundles.json
+          python3 tools/release-notes.py "$GITHUB_REF_NAME" -o notes.md -b bundles.json
           echo "bundles=$(cat bundles.json)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -126,7 +126,7 @@ jobs:
           DEVELOPER_KEY: ${{ secrets.DEVELOPER_KEY }}
         run: |
           test -n "$DEVELOPER_KEY" || {
-            echo "::error::DEVELOPER_KEY is empty. See \"Releases\" in docs/development.md."; exit 1; }
+            echo "::error::DEVELOPER_KEY is empty. See \"CI and releases\" in docs/development.md."; exit 1; }
           printf '%s' "$DEVELOPER_KEY" | base64 -d > /tmp/developer_key || {
             rm -f /tmp/developer_key
             echo "::error::DEVELOPER_KEY is not base64."
