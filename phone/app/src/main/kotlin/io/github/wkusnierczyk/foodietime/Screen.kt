@@ -150,12 +150,12 @@ private fun Following(state: State, onFollow: (Boolean) -> Unit, onPermissions: 
                 if (last == null) {
                     stringResource(R.string.watch_never)
                 } else {
-                    stringResource(R.string.watch_asked, ago(last, state.now), served.count, (served.longestGap / 60).toInt())
+                    stringResource(R.string.watch_asked, ago(last, state.now), served.count, (served.gap(state.now) / 60).toInt())
                 },
             )
             view?.failure?.let { Trouble(it) }
             if (view != null && state.config.google) {
-                Text(stringResource(R.string.google_used, view.budget.limit - view.budget.left(state.now), view.budget.limit))
+                Text(stringResource(R.string.google_used, Budget.MONTHLY - view.budget.left(state.now), Budget.MONTHLY))
             }
         }
     }
@@ -316,6 +316,6 @@ private fun Source(config: Config, onConfig: (Config) -> Unit) {
             )
             TextButton({ onConfig(config.copy(key = typed)) }, enabled = typed.isNotEmpty()) { Text(stringResource(R.string.save)) }
         }
-        Text(stringResource(R.string.key_note, Budget.DEFAULT_LIMIT), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.key_note, Budget.MONTHLY), style = MaterialTheme.typography.bodySmall)
     }
 }

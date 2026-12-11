@@ -20,8 +20,14 @@ import java.util.concurrent.TimeUnit
  *
  * @param list the payload, or null when there is none yet
  * @param onServed called with each answer's status, from a thread of the server's
+ * @param timeout milliseconds a client has for its request and its answer
  */
-class ListServer(private val port: Int = PORT, private val list: () -> String?, private val onServed: (Int) -> Unit = {}) {
+class ListServer(
+    private val port: Int = PORT,
+    private val list: () -> String?,
+    private val onServed: (Int) -> Unit = {},
+    private val timeout: Long = TIMEOUT,
+) {
     private var socket: ServerSocket? = null
 
     /** The port listened on, for a server started on port 0. */
@@ -63,17 +69,22 @@ class ListServer(private val port: Int = PORT, private val list: () -> String?, 
                         if (!server.isClosed) Thread.sleep(100)
                         continue
                     }
-                try {
-                    // A client that sends a byte at a time would outlast any read timeout.
-                    clock.schedule({ client.closeQuietly() }, TIMEOUT, TimeUnit.MILLISECONDS)
-                    workers.execute { answer(client) }
-                } catch (_: RejectedExecutionException) {
-                    client.closeQuietly()
+                workers.execute {
+                    try {
+                        // A client that sends a byte at a time would outlast any read timeout. From here and not
+                        // from the connection, or the watch would pay for those before it in the queue.
+                        clock.schedule({ client.closeQuietly() }, timeout, TimeUnit.MILLISECONDS)
+                        answer(client)
+                    } catch (_: RejectedExecutionException) {
+                        // Stopped while this one was waiting.
+                        client.closeQuietly()
+                    }
                 }
             }
         } finally {
             workers.shutdown()
-            clock.shutdownNow()
+            // The time limits already running still end, so no client holds a thread for good.
+            clock.shutdown()
         }
     }
 
@@ -147,7 +158,7 @@ class ListServer(private val port: Int = PORT, private val list: () -> String?, 
             )
         private const val BACKLOG = 8
         private const val WORKERS = 4
-        private const val TIMEOUT = 5000L
+        const val TIMEOUT = 5000L
         private const val LONGEST_HEAD = 8192
     }
 }

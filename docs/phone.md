@@ -18,7 +18,7 @@ Then, on the phone:
 2. In Garmin Connect, see that notifications from *Foodie Time* go to the watch.
 
 The watch asks for the list every 5 minutes. The app's first card says when it last did, how often, and the
-longest gap between two requests. "The watch has not asked for the list yet" after 10 minutes, with
+longest gap between two requests since you switched it on. "The watch has not asked for the list yet" after 10 minutes, with
 the face on the watch and Garmin Connect running, means the watch does not reach the app.
 
 It follows you until you switch it off, with the screen off and the app closed. After the phone or the
@@ -32,6 +32,8 @@ list keeps stopping, take Foodie Time out of the phone's battery optimisation.
 nothing, send nothing anywhere, and are enough to see whether the watch gets its list. *Ramen Kaze*, 100 m
 to the south-west of where you started, buzzes when you come within 75 m.
 
+The position is read once a minute, so an alert distance of 25 or 50 m can miss a place you walk straight past.
+
 **Google** gives real ones, with your own key:
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), make a project with billing and enable
@@ -41,10 +43,10 @@ to the south-west of where you started, buzzes when you come within 75 m.
    `keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep SHA1`.
 3. Type or paste the key into the app.
 
-Google bills each question. The app asks one when you have walked 150 m, never in a vehicle, and at most 900
-a month; 1,000 a month were free on 2026-12-10. Check
+Google bills each question. The app asks one when you have walked 150 m, never in a vehicle, and at most 100
+a day and 900 a month; 1,000 a month were free on 2026-12-10. Check
 [Google's prices](https://developers.google.com/maps/billing-and-pricing/pricing), and set a quota in the
-console as well: the app counts only its own questions.
+console as well: the app counts only its own questions, and one that got no answer counts too.
 
 ## What it does with your position
 

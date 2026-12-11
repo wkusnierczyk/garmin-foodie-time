@@ -128,7 +128,9 @@ Category codes: 1 restaurant, 2 café, 3 bar, 4 bakery. A code the face does not
 Two things the phone app must do:
 
 - **Renew `t` while the user stays put**, whenever it confirms the position. The age on the face (§6.4) is `t`'s, and an hour at one table must not end in "No recent data".
-- **Change `t` or `s` whenever the list changes.** The watch takes a list with both unchanged for the one it has, and writes nothing.
+- **Change `t` or `s` whenever the list changes.** The watch takes a list with both unchanged for the one it has, and writes nothing. The phone app starts `s` at the time its run began, so that no two runs share one.
+
+And one it must not: **send an empty list when it does not know.** Away from where the provider was last asked, with no network or the budget spent, the phone app answers 503, and the watch keeps its last list and dims it.
 
 ## 6. Layout
 
@@ -193,7 +195,7 @@ The alert is a normal notification posted by the phone app. Garmin Connect forwa
 
 Proposed defaults: on; venues in the chosen categories rated ★4.7 or higher; within 75 m. A venue alerts once, and again only after the user has been more than 2.5 × the alert distance away from it.
 
-Built so (`Alerts.kt`), with two additions to confirm: a venue needs the minimum number of reviews too, or every place with two five-star reviews would buzz; and a position vaguer than 100 m alerts nothing. Several venues at once are one buzz, about the nearest.
+Built so (`Alerts.kt`), with two additions to confirm: a venue needs the minimum number of reviews too, or every place with two five-star reviews would buzz; and a position vaguer than 100 m alerts nothing. Several venues at once are one buzz, about the nearest. What was alerted is in memory only, so an app restarted beside a top place buzzes for it once more.
 
 ## 9. User settings
 
@@ -225,7 +227,7 @@ Proposed: Google Places for the owner's prototype; revisit before any store rele
 
 Cost control (proposed): the phone app queries only after the user has moved more than about 150 m from the last query point, and the watch's 5-minute polls read the phone's current list, never the provider.
 
-Built (`Queries.kt`, `GooglePlaces.kt`), beyond that: each query asks 150 m further than the radius, so that nothing is missed on the way to the next; none is sent faster than 7 m/s, in a vehicle; a failure doubles the wait, up to half an hour; an answer is good for 12 hours; and at most 900 are sent in a calendar month, under the 1,000 that were free on 2026-12-10 (#10).
+Built (`Queries.kt`, `GooglePlaces.kt`), beyond that: each query asks 200 m further than the radius, so that nothing is missed on the way to the next; a position has moved only as far as its own error leaves no doubt about; none is sent faster than 7 m/s, in a vehicle, whether the phone says the speed or two positions do; a failure doubles the wait, up to half an hour; an answer is good for 12 hours; and at most 100 are sent in a day and 900 in a calendar month, under the 1,000 that were free on 2026-12-10 (#10). The count is kept through restarts.
 
 One query brings at most 20 venues, the most popular, and there is no second page. In a dense street more may match than the list and "+N more" say. One query for each kind of venue would bring up to 20 of each, at as many times the cost: open (§14).
 

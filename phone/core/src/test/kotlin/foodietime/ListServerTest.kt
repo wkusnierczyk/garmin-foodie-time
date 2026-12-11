@@ -4,6 +4,7 @@ import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -14,13 +15,14 @@ import kotlin.test.assertTrue
 class ListServerTest {
     private var list: String? = """{"v":1,"n":"Röstwerk"}"""
     private val served = CopyOnWriteArrayList<Int>()
-    private val server = ListServer(0, { list }, { served += it }).apply { start() }
+    private val server = ListServer(0, { list }, { served += it }, timeout = 300).apply { start() }
 
     @AfterTest
     fun stop() = server.stop()
 
     private fun send(text: String): String =
         Socket("127.0.0.1", server.boundPort).use {
+            it.soTimeout = 5000
             it.getOutputStream().write(text.encodeToByteArray())
             it.getInputStream().readBytes().decodeToString()
         }
@@ -58,10 +60,23 @@ class ListServerTest {
 
     @Test
     fun `clients that say nothing do not keep the watch waiting`() {
-        val silent = List(3) { Socket("127.0.0.1", server.boundPort) }
+        // More of them than the server has threads, and one that goes on saying something.
+        val silent = List(6) { Socket("127.0.0.1", server.boundPort) }
+        val slow = Thread({ runCatching { while (true) silent[0].getOutputStream().write('x'.code).also { Thread.sleep(50) } } }).apply { start() }
+        val began = System.nanoTime()
         assertEquals(200, status(get()))
+        assertTrue(System.nanoTime() - began < 3_000_000_000, "freed by the time limit")
         silent.forEach { it.close() }
-        assertEquals(200, status(get()))
+        slow.join(1000)
+    }
+
+    @Test
+    fun `a stop leaves no client hanging`() {
+        val silent = List(6) { Socket("127.0.0.1", server.boundPort).apply { soTimeout = 5000 } }
+        Thread.sleep(50)
+        server.stop()
+        // The end of the stream, or a reset for the one that never got its turn; not a wait.
+        silent.forEach { client -> assertTrue(runCatching { client.getInputStream().read() }.exceptionOrNull() !is SocketTimeoutException) }
     }
 
     @Test

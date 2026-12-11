@@ -3,11 +3,14 @@ package io.github.wkusnierczyk.foodietime
 import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
+import android.app.Service
 import android.content.Intent
 import android.location.Location
 import android.location.LocationManager
 import android.os.Looper
 import android.os.SystemClock
+import foodietime.Budget
+import foodietime.GooglePlaces
 import foodietime.Position
 import foodietime.RankBy
 import foodietime.Settings
@@ -26,8 +29,11 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.shadows.ShadowSystemClock
 import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.net.URI
 import java.time.Duration
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The whole way, from a position to the answer the watch gets, over a real socket. */
 @RunWith(RobolectricTestRunner::class)
@@ -42,13 +48,18 @@ class FollowServiceTest {
     fun set() {
         shadowOf(context).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         shadowOf(locations).setProviderEnabled(LocationManager.FUSED_PROVIDER, true)
-        Store.of(context).save(Config())
-        Store.of(context).follow(true)
+        Store.of(context).run {
+            save(Config())
+            budget = Budget()
+            follow(false)
+            follow(true)
+        }
     }
 
     @After
     fun end() {
         service?.destroy()
+        FollowService.google = GooglePlaces.ADDRESS
     }
 
     private fun start() {
@@ -56,17 +67,18 @@ class FollowServiceTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
+    private fun location(position: Position) =
+        Location(LocationManager.FUSED_PROVIDER).apply {
+            latitude = position.latitude
+            longitude = position.longitude
+            accuracy = 15f
+            time = System.currentTimeMillis()
+            elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+        }
+
     /** The system hands over no two positions closer in time than the service asked for: advance the clock between. */
     private fun walk(position: Position) {
-        shadowOf(locations).simulateLocation(
-            Location(LocationManager.FUSED_PROVIDER).apply {
-                latitude = position.latitude
-                longitude = position.longitude
-                accuracy = 15f
-                time = System.currentTimeMillis()
-                elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
-            },
-        )
+        shadowOf(locations).simulateLocation(location(position))
         shadowOf(Looper.getMainLooper()).idle()
     }
 
@@ -143,7 +155,78 @@ class FollowServiceTest {
         start()
         walk(here)
         until("a list") { ask().first == 200 }
-        assertEquals(0, Store.of(context).budget.used)
+        assertEquals(Budget(), Store.of(context).budget)
+    }
+
+    /** A stand-in for Google that gives [answer], until [test] ends. */
+    private fun withGoogle(answer: String, test: (asked: AtomicInteger) -> Unit) {
+        val asked = AtomicInteger()
+        val google = ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
+        Thread {
+            runCatching {
+                while (true) {
+                    google.accept().use {
+                        val head = StringBuilder()
+                        while (!head.endsWith("\r\n\r\n")) head.append(it.getInputStream().read().toChar())
+                        repeat(Regex("(?i)content-length: (\\d+)").find(head)!!.groupValues[1].toInt()) { _ -> it.getInputStream().read() }
+                        asked.incrementAndGet()
+                        it.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: ${answer.length}\r\nConnection: close\r\n\r\n$answer".toByteArray())
+                    }
+                }
+            }
+        }.start()
+        FollowService.google = "http://127.0.0.1:${google.localPort}/"
+        google.use { test(asked) }
+    }
+
+    @Test
+    fun `a question to Google is counted, and the count kept`() {
+        val place =
+            """{"id":"p","displayName":{"text":"Nirgends"},"location":{"latitude":47.001,"longitude":8.0},"primaryType":"cafe","rating":4.5,"userRatingCount":90}"""
+        withGoogle("""{"places":[$place]}""") { asked ->
+            Store.of(context).save(Config(google = true, key = "k"))
+            start()
+            walk(here)
+            until("a list") { ask().first == 200 }
+            assertTrue("Nirgends" in ask().second)
+            assertEquals(1, asked.get())
+            assertEquals(1, Store.of(context).budget.month)
+            // As after the system ended the service: what was asked is not forgotten.
+            service!!.destroy()
+            start()
+            walk(here)
+            Thread.sleep(200)
+            assertEquals(1, asked.get())
+        }
+    }
+
+    @Test
+    fun `a position of hours ago starts nothing`() {
+        shadowOf(locations).simulateLocation(location(here))
+        ShadowSystemClock.advanceBy(Duration.ofHours(10))
+        start()
+        assertNull(Status.now.value.view!!.fix)
+        service!!.destroy()
+        shadowOf(locations).simulateLocation(location(here))
+        start()
+        assertEquals(here, Status.now.value.view!!.fix?.position)
+    }
+
+    @Test
+    fun `an approximate position stops it, and says so`() {
+        shadowOf(context).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        start()
+        assertTrue(shadowOf(service!!.get()).isStoppedBySelf)
+        assertEquals(context.getString(R.string.stopped), notifications.allNotifications.single().extras.getString("android.title"))
+    }
+
+    @Test
+    fun `every start puts it in the foreground again`() {
+        start()
+        service!!.get().stopForeground(Service.STOP_FOREGROUND_REMOVE)
+        assertNull(shadowOf(service!!.get()).lastForegroundNotification.takeIf { !shadowOf(service!!.get()).isForegroundStopped })
+        service!!.get().onStartCommand(Intent(), 0, 2)
+        assertFalse(shadowOf(service!!.get()).isForegroundStopped)
     }
 
     @Test

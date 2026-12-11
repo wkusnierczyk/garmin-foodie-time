@@ -13,7 +13,9 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import kotlinx.serialization.json.add
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URI
 import kotlin.math.roundToInt
@@ -56,11 +58,23 @@ class GooglePlaces(private val key: String, private val app: App? = null, privat
             connection.outputStream.use { it.write(body(query).encodeToByteArray()) }
             val code = connection.responseCode
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val text = stream?.use { it.readNBytes(LONGEST).decodeToString() }.orEmpty()
+            val text = stream?.use(::read).orEmpty()
             if (code != 200) throw IOException(refusal(code, text))
             return parse(text)
         } finally {
             connection.disconnect()
+        }
+    }
+
+    /** Not `readNBytes`, which Android has only from 13 on. */
+    private fun read(stream: InputStream): String {
+        val read = ByteArrayOutputStream()
+        val piece = ByteArray(8192)
+        while (true) {
+            val size = stream.read(piece)
+            if (size < 0) return read.toByteArray().decodeToString()
+            read.write(piece, 0, size)
+            if (read.size() > LONGEST) throw IOException("Google's answer is too long.")
         }
     }
 

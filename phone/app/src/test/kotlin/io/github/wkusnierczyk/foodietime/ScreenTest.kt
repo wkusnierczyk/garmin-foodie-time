@@ -38,7 +38,7 @@ class ScreenTest {
     private val now = 1_796_940_000L
     private val here = Position(47.0, 8.0)
     private val matches = Ranking.rank(MadeUpVenues().venues(Query(here, 550, Kind.entries.toSet(), now)), Settings(), here)
-    private val view = Tracker.View(Fix(here, now - 120, 18.0), matches, null, Budget("", 0))
+    private val view = Tracker.View(Fix(here, now - 120, 0, 18.0), matches, null, Budget())
     private val served = Status(view, Served(12, now - 4000, now - 60, 600))
     private var saved: Config? = null
 

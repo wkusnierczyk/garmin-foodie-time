@@ -12,7 +12,9 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.location.LocationRequest
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import foodietime.Fix
 import foodietime.GooglePlaces
 import foodietime.ListServer
@@ -65,7 +67,8 @@ class FollowService : Service() {
         notices = Notices(this)
         config = store.config.value
         source = sourceOf(config)
-        tracker = Tracker(config.settings, store.budget)
+        tracker = Tracker(config.settings, store.budget, now().toInt())
+        Status.now.update { it.copy(served = store.served) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -74,12 +77,16 @@ class FollowService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (started) return START_STICKY
         try {
+            // The permission may have gone down to an approximate position, which is of no use here.
+            if (!allowed(this)) throw SecurityException("no precise position")
+            // At every start, the second and later ones too: the system may have taken the service out of
+            // the foreground meanwhile, and ends an app that does not put it back.
             startForeground(Notices.FOLLOWING, notices.following(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            if (started) return START_STICKY
             follow()
         } catch (e: SecurityException) {
-            // The system restarted the service with the app not open, or the permission is gone.
+            // Or the system restarted the service with the app not open.
             Log.w(TAG, "not allowed to follow", e)
             notices.stopped()
             stopSelf()
@@ -115,7 +122,8 @@ class FollowService : Service() {
                 .setQuality(LocationRequest.QUALITY_BALANCED_POWER_ACCURACY)
                 .build()
         locations.requestLocationUpdates(provider, request, mainExecutor, listener)
-        locations.getLastKnownLocation(provider)?.let(::moved)
+        // Last night's position would ask about, and buzz for, last night's venues.
+        locations.getLastKnownLocation(provider)?.takeIf { uptime() - uptime(it) <= RECENT }?.let(::moved)
     }
 
     private fun moved(location: Location) {
@@ -123,6 +131,7 @@ class FollowService : Service() {
             Fix(
                 Position(location.latitude, location.longitude),
                 location.time / 1000,
+                uptime(location),
                 // A provider that does not say how good a position is has no good one.
                 if (location.hasAccuracy()) location.accuracy.toDouble() else Double.MAX_VALUE,
                 if (location.hasSpeed()) location.speed.toDouble() else null,
@@ -144,7 +153,7 @@ class FollowService : Service() {
 
     /** Google without a key is made-up venues still: the screen says which are shown. */
     private fun sourceOf(config: Config): VenueSource =
-        if (config.google && config.key.isNotEmpty()) GooglePlaces(config.key, signature(this)) else MadeUpVenues()
+        if (config.google && config.key.isNotEmpty()) GooglePlaces(config.key, signature(this), google) else MadeUpVenues()
 
     private fun act(step: Tracker.Step) {
         // Before the question goes out, so that none is asked uncounted.
@@ -160,11 +169,16 @@ class FollowService : Service() {
         } catch (e: IOException) {
             tracker.onFailure(query, e.message ?: e.javaClass.simpleName)
             publish()
+        } catch (e: RuntimeException) {
+            // A fault here must not end the service, which the system would restart to ask again.
+            Log.e(TAG, "reading an answer", e)
+            tracker.onFailure(query, e.javaClass.simpleName)
+            publish()
         }
     }
 
     private fun serve() {
-        val next = ListServer(list = tracker::payload, onServed = { Status.now.update { it.copy(served = it.served.at(now())) } })
+        val next = ListServer(list = tracker::payload, onServed = ::served)
         try {
             next.start()
             server = next
@@ -172,6 +186,13 @@ class FollowService : Service() {
         } catch (e: IOException) {
             Status.now.update { it.copy(portError = e.message ?: e.javaClass.simpleName) }
         }
+    }
+
+    /** A request for the list, with or without one to give; not whatever else another app may ask. */
+    private fun served(status: Int) {
+        if (ended || status !in setOf(200, 503)) return
+        synchronized(store) { store.served = store.served.at(now()) }
+        Status.now.update { it.copy(served = store.served) }
     }
 
     private fun publish() {
@@ -188,7 +209,17 @@ class FollowService : Service() {
         /** Milliseconds between positions: at a walk, two on the way past a venue at the usual alert distance. */
         private const val EVERY = 60_000L
 
+        /** Seconds a last known position is worth starting from. */
+        private const val RECENT = 300L
+
+        /** The tests put their own server here. */
+        @VisibleForTesting internal var google = GooglePlaces.ADDRESS
+
         fun now(): Long = System.currentTimeMillis() / 1000
+
+        private fun uptime(): Long = SystemClock.elapsedRealtime() / 1000
+
+        private fun uptime(location: Location): Long = location.elapsedRealtimeNanos / 1_000_000_000
 
         fun allowed(context: Context): Boolean =
             context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED

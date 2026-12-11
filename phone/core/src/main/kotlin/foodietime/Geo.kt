@@ -43,11 +43,12 @@ data class Position(val latitude: Double, val longitude: Double) {
 /**
  * Where the phone was, and when.
  *
- * @property time epoch seconds
+ * @property time epoch seconds, by the phone's clock, which may be set
+ * @property uptime seconds since the phone started, which only go up: what orders positions and measures between them
  * @property accuracy metres: the position is this close with a chance of about two in three
  * @property speed metres a second, or null when the phone did not say
  */
-data class Fix(val position: Position, val time: Long, val accuracy: Double, val speed: Double? = null)
+data class Fix(val position: Position, val time: Long, val uptime: Long, val accuracy: Double, val speed: Double? = null)
 
 private val POINTS = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 

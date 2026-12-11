@@ -8,7 +8,7 @@ import kotlin.test.assertNull
 
 class QueriesTest {
     private val settings = Settings()
-    private val answered = Query(HERE, 550, Kind.entries.toSet(), NOW)
+    private val answered = Query(HERE, 600, Kind.entries.toSet(), NOW)
     private val later = NOW + 3600
 
     private fun next(
@@ -22,14 +22,14 @@ class QueriesTest {
     ) = Queries.next(fix(HERE.offset(0.0, metres), speed = speed), with, answered, asked, failures, now)
 
     @Test
-    fun `the first one asks for the radius and the walk to the next`() {
-        assertEquals(Query(HERE, 550, Kind.entries.toSet(), NOW), next(answered = null, asked = null, now = NOW))
+    fun `the first one asks beyond the radius for the walk to the next`() {
+        assertEquals(Query(HERE, 600, Kind.entries.toSet(), NOW), next(answered = null, asked = null, now = NOW))
     }
 
     @Test
     fun `asked again after 150 metres and not before`() {
-        assertNull(next(metres = 149.0))
-        assertNotNull(next(metres = 151.0))
+        assertNull(next(metres = 169.0), "150, and 20 that may be the position's error")
+        assertNotNull(next(metres = 171.0))
     }
 
     @Test
@@ -64,13 +64,29 @@ class QueriesTest {
     }
 
     @Test
-    fun `the budget counts a month and starts again at Google's midnight`() {
-        val last = Instant.parse("2027-01-01T07:59:59Z").epochSecond
-        var budget = Budget(limit = 2).spend(last - 10).spend(last)
-        assertEquals(0, budget.left(last))
-        assertEquals(2, budget.left(last + 1))
-        budget = budget.spend(last + 1)
-        assertEquals(Budget("2027-01", 1, 2), budget)
-        assertEquals(0, budget.copy(limit = 0).left(last + 1))
+    fun `a position that jumps within its own vagueness asks nothing`() {
+        assertNull(Queries.next(fix(HERE.offset(0.0, 160.0), accuracy = 90.0), settings, answered, NOW, 0, later))
+        assertNotNull(Queries.next(fix(HERE.offset(0.0, 250.0), accuracy = 90.0), settings, answered, NOW, 0, later))
+    }
+
+    @Test
+    fun `the budget counts a month and a day, and starts again at Google's midnight`() {
+        val midnight = Instant.parse("2027-01-01T08:00:00Z").epochSecond
+        var budget = Budget()
+        repeat(Budget.DAILY) { budget = budget.spend(midnight - 2) }
+        assertEquals("Today's 100 questions to Google are used up.", budget.refusal(midnight - 1))
+        assertEquals(800, budget.left(midnight - 1))
+        assertNull(budget.refusal(midnight), "another day")
+        assertEquals(900, budget.left(midnight), "and another month")
+        assertEquals(Budget("2027-01-01", 1, 1, midnight), budget.spend(midnight))
+    }
+
+    @Test
+    fun `days of one month add up to its ceiling`() {
+        val first = Instant.parse("2027-01-01T12:00:00Z").epochSecond
+        var budget = Budget()
+        repeat(9) { day -> repeat(Budget.DAILY) { budget = budget.spend(first + day * 86_400) } }
+        assertEquals("This month's 900 questions to Google are used up.", budget.refusal(first + 10 * 86_400))
+        assertNull(budget.refusal(first + 31 * 86_400))
     }
 }

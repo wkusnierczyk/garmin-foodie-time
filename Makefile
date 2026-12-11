@@ -374,12 +374,12 @@ phone-test:
 ## Build the phone app and install it on the phone connected by USB, with USB debugging on [PHONE_WAIT]
 phone-install: phone
 	@command -v adb >/dev/null || { echo "adb is not on PATH: it is in the Android SDK's platform-tools."; exit 1; }
-	@n=0; until adb devices | grep -qE '[[:space:]]device$$'; do \
+	@n=0; until [ "$$(adb -d get-state 2>/dev/null)" = device ]; do \
 	  test $$n -gt 0 || echo "Waiting up to $(PHONE_WAIT)s for a phone; allow USB debugging on its screen if asked..."; \
 	  n=$$((n+2)); test $$n -le $(PHONE_WAIT) || { echo "No phone answered."; exit 1; }; \
 	  sleep 2; \
 	done
-	adb install -r $(PHONE_APK)
+	adb -d install -r $(PHONE_APK)
 
 ## Remove build output
 clean:

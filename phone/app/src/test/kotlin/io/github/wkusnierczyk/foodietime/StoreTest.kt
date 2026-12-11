@@ -4,6 +4,7 @@ import android.app.Application
 import foodietime.Budget
 import foodietime.Kind
 import foodietime.RankBy
+import foodietime.Served
 import foodietime.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,11 +37,25 @@ class StoreTest {
         store().run {
             save(config)
             follow(true)
-            budget = Budget("2026-12", 7)
+            budget = Budget("2026-12-11", 3, 7, 99)
+            served = Served(4, 10, 40, 20)
         }
         assertEquals(config, store().config.value)
         assertTrue(store().following.value)
-        assertEquals(Budget("2026-12", 7), store().budget)
+        assertEquals(Budget("2026-12-11", 3, 7, 99), store().budget)
+        assertEquals(Served(4, 10, 40, 20), store().served)
+    }
+
+    @Test
+    fun `switching on starts the count of requests again, and a restart does not`() {
+        val store = store()
+        store.follow(true)
+        store.served = Served().at(5)
+        store.follow(true)
+        assertEquals(1, store.served.count)
+        store.follow(false)
+        store.follow(true)
+        assertEquals(Served(), store.served)
     }
 
     @Test

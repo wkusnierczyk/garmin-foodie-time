@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import foodietime.Budget
 import foodietime.Kind
 import foodietime.RankBy
+import foodietime.Served
 import foodietime.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,17 +34,35 @@ class Store private constructor(context: Context) {
     val following: StateFlow<Boolean> = wanted.asStateFlow()
 
     fun follow(on: Boolean) {
+        // Switched on, the count of the watch's requests begins again.
+        if (on && !wanted.value) served = Served()
         kept.edit { putBoolean("following", on) }
         wanted.value = on
     }
 
+    /** Through restarts, which are among what it is to show (#7). */
+    var served: Served
+        get() {
+            val first = kept.getLong("servedFirst", 0).takeIf { it > 0 } ?: return Served()
+            return Served(kept.getInt("served", 0), first, kept.getLong("servedLast", first), kept.getLong("servedGap", 0))
+        }
+        set(value) =
+            kept.edit {
+                putInt("served", value.count)
+                putLong("servedFirst", value.first ?: 0)
+                putLong("servedLast", value.last ?: 0)
+                putLong("servedGap", value.longestGap)
+            }
+
     var budget: Budget
-        get() = Budget(kept.getString("month", "").orEmpty(), kept.getInt("used", 0))
+        get() = Budget(kept.getString("day", "").orEmpty(), kept.getInt("today", 0), kept.getInt("month", 0), kept.getLong("asked", 0))
         // Written out at once: a question counted and then forgotten in a crash would be asked for free.
         set(value) =
             kept.edit(commit = true) {
-                putString("month", value.month)
-                putInt("used", value.used)
+                putString("day", value.day)
+                putInt("today", value.today)
+                putInt("month", value.month)
+                putLong("asked", value.last)
             }
 
     fun save(config: Config) {
