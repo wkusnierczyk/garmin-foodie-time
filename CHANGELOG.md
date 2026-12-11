@@ -16,3 +16,6 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release workflow (#2) parses.
 - The development build, `make build`'s default: the same face with a menu on the watch that switches
   the edition, shows made-up lists in every state and counts the fetches. Never in the store.
 - The launcher icon: a gold map pin with a star.
+- The phone app, for Android, in `phone/`: it follows the position, keeps the list by the user's settings,
+  serves it to the watch and buzzes near a top place. Its venues are made up, or Google's with the
+  user's own key. Its version is its own.

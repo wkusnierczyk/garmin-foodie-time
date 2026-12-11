@@ -1,6 +1,6 @@
 # Foodie Time. Design
 
-Status: in development; the repository is scaffolded, the face is being built  
+Status: in development; the face and the Android phone app are built, and the transport between them is to be tried on the watch  
 Version: 0.1  
 Date: 2026-12-10  
 Owner: Wacek  
@@ -92,7 +92,7 @@ Three candidates, to be settled by a spike on the owner's watch and phone before
 | B. Pull from the phone *(the watch's side is built, `source/ListService.mc`)* | The face's background service calls `makeWebRequest` to a small HTTP server inside the phone app on `127.0.0.1` | Uses the path faces already use for weather and similar data; no server | Believed to work on Android, not yet confirmed *(to verify)*; unlikely on iOS, where the phone app cannot keep a server running in the background |
 | C. Pull from a backend | The phone app uploads the short list to a backend; the face fetches it with `makeWebRequest` and a device token | Works on both phone platforms | A server to run and pay for; location-derived data leaves the phone (§11) |
 
-Proposed order of preference: B on Android, C where B fails; A only if the spike shows it reliable. The owner's phone platform (§14) decides which is tried first.
+Proposed order of preference: B on Android, C where B fails; A only if the spike shows it reliable. The owner's phone is Android (2026-12-11), so B is tried first. Its phone side is built too, in `phone/`: the face in the simulator has fetched and drawn the app's list from Android 16 in an emulator. Garmin Connect, which makes the request on a real phone, was not part of that.
 
 B and C are one implementation on the watch, with another address (and, for C, a token), so building B's side first does not prejudge the spike.
 
@@ -128,7 +128,9 @@ Category codes: 1 restaurant, 2 café, 3 bar, 4 bakery. A code the face does not
 Two things the phone app must do:
 
 - **Renew `t` while the user stays put**, whenever it confirms the position. The age on the face (§6.4) is `t`'s, and an hour at one table must not end in "No recent data".
-- **Change `t` or `s` whenever the list changes.** The watch takes a list with both unchanged for the one it has, and writes nothing.
+- **Change `t` or `s` whenever the list changes.** The watch takes a list with both unchanged for the one it has, and writes nothing. The phone app starts `s` at the time its run began, so that no two runs share one.
+
+And one it must not: **send an empty list when it does not know.** Away from where the provider was last asked, with no network or the budget spent, the phone app answers 503, and the watch keeps its last list and dims it.
 
 ## 6. Layout
 
@@ -185,11 +187,15 @@ Done on the phone. Three modes, chosen by the user:
 
 Filters before ranking: chosen categories, rating ≥ minimum, reviews ≥ minimum, distance ≤ radius.
 
+Built in `phone/core`, where `Ranking.kt` is this section. A venue of several kinds counts as the first of them the user chose, its main kind before the others.
+
 ## 8. Alerts
 
 The alert is a normal notification posted by the phone app. Garmin Connect forwards it to the watch like any other phone notification, so it arrives as soon as the phone sees the user near the venue, however old the face's data is.
 
 Proposed defaults: on; venues in the chosen categories rated ★4.7 or higher; within 75 m. A venue alerts once, and again only after the user has been more than 2.5 × the alert distance away from it.
+
+Built so (`Alerts.kt`), with two additions to confirm: a venue needs the minimum number of reviews too, or every place with two five-star reviews would buzz; and a position vaguer than 100 m alerts nothing. Several venues at once are one buzz, about the nearest. What was alerted is in memory only, so an app restarted beside a top place buzzes for it once more.
 
 ## 9. User settings
 
@@ -221,11 +227,16 @@ Proposed: Google Places for the owner's prototype; revisit before any store rele
 
 Cost control (proposed): the phone app queries only after the user has moved more than about 150 m from the last query point, and the watch's 5-minute polls read the phone's current list, never the provider.
 
+Built (`Queries.kt`, `GooglePlaces.kt`), beyond that: each query asks 200 m further than the radius, or than the alert distance if that is larger, so that nothing is missed on the way to the next; a position has moved only as far as its own error leaves no doubt about; none is sent faster than 7 m/s, in a vehicle, whether the phone says the speed or two positions do; a failure doubles the wait, up to half an hour; an answer is good for 12 hours; and at most 100 are sent in a day and 900 in a calendar month, under the 1,000 that were free on 2026-12-10 (#10). The count is kept through restarts.
+
+One query brings at most 20 venues, the most popular, and there is no second page. In a dense street more may match than the list and "+N more" say. One query for each kind of venue would bring up to 20 of each, at as many times the cost: open (§14).
+
 ## 11. Privacy
 
 - The phone app sees the user's location continuously; with option C (§4), location-derived data reaches a backend.
 - Queries to the ratings provider carry the user's position.
 - Proposed: no account, no history kept beyond the current list, and the store texts state exactly where the position goes.
+- Built so in the phone app: the position and the venues are in memory only, the settings and the provider's key in the app's private storage, out of every backup. With made-up venues nothing leaves the phone. Any app on the phone can read the list at `127.0.0.1`, as with every such server; a web page cannot.
 
 ## 12. Editions
 
@@ -245,8 +256,10 @@ It predates the playbook's default mock layout (`reference/mocks.md`, 2026-11-21
 
 | Item | Status | Notes |
 |:--|:--|:--|
-| Owner's phone: iPhone, Android, or both | Open, needed before the spike | Decides whether transport B (§4) is possible |
-| Personal use or store release | Open | Decides how much the provider's cost and terms (§10) weigh |
+| Owner's phone: iPhone, Android, or both | Android (owner, 2026-12-11) | Transport B (§4) is tried first |
+| Personal use or store release | Personal for now, then to be seen (owner, 2026-12-11) | Decides how much the provider's cost and terms (§10) weigh |
+| One provider query for all kinds, or one for each | Built as one | §10. More complete lists against up to four times the queries |
+| Closed venues | Open | The list does not know opening hours. Google's are in the same price class |
 | Glance or buzz as the main use | Open | If the buzz matters most, the phone app plus forwarded notifications is the core product and the face is the companion view |
 | Transport | Spike | §4, on the owner's watch and phone |
 | Watch face location, as far as it goes | Spike | How old `currentLocation` is in daily use; whether `Weather.getCurrentConditions().observationLocationPosition` gives a usable coarse position. Either could allow a reduced mode without the phone app |
@@ -269,4 +282,6 @@ It predates the playbook's default mock layout (`reference/mocks.md`, 2026-11-21
 | The face shows the data's age | Distances and bearings are as of the phone's fix, up to 5 minutes or more ago. Showing the age keeps the face honest. |
 | Bayesian average in the balanced ranking | A few enthusiastic reviews should not outrank many good ones. |
 | Settings live in the phone app | A real settings screen; the watch gets only the filtered result. |
+| The phone app is in this repository | Both ends of the payload (§5) change together, and one test run covers them. |
+| No Google Play services in the phone app | The system's own fused position is enough (Android 12 on), and the app stays small and free of their terms. |
 | Fictional venues and ratings in the demo, mocks and tests | No provider data is stored in the repository, whatever the provider's terms. |

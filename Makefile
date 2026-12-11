@@ -121,7 +121,7 @@ BUILD_FLAGS  := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" $(if $(RELEASE),
 TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
-.PHONY: all build sim run test sideload export fonts font-sources check-fonts frames check-burn-in icons check-icons \
+.PHONY: all build sim run test sideload phone phone-test phone-install export fonts font-sources check-fonts frames check-burn-in icons check-icons \
         check check-manifests check-store test-sideload \
         check-ttf2bmp check-garmin-font-scaler clean help check-help
 
@@ -356,6 +356,30 @@ test-sideload:
 # Every check that needs no SDK, so it runs on a bare clone.
 ## Run the consistency checks: the manifests, the fonts, the tests of the tools, and the help
 check: check-manifests check-fonts test-sideload check-help
+
+# The phone app, in phone/: a Gradle build of its own, which needs the Android SDK and not Garmin's.
+PHONE_APK := phone/app/build/outputs/apk/debug/app-debug.apk
+## Seconds phone-install waits for a phone
+PHONE_WAIT ?= 60
+
+## Build the Android phone app (needs a JDK, 17 or newer, and the Android SDK in ANDROID_HOME)
+phone:
+	cd phone && ./gradlew :app:assembleDebug
+	@echo "Build complete: $(PHONE_APK)"
+
+## Run the phone app's tests and Android's lint
+phone-test:
+	cd phone && ./gradlew test :app:lintDebug
+
+## Build the phone app and install it on the phone connected by USB, with USB debugging on [PHONE_WAIT]
+phone-install: phone
+	@command -v adb >/dev/null || { echo "adb is not on PATH: it is in the Android SDK's platform-tools."; exit 1; }
+	@n=0; until [ "$$(adb -d get-state 2>/dev/null)" = device ]; do \
+	  test $$n -gt 0 || echo "Waiting up to $(PHONE_WAIT)s for a phone; allow USB debugging on its screen if asked..."; \
+	  n=$$((n+2)); test $$n -le $(PHONE_WAIT) || { echo "No phone answered."; exit 1; }; \
+	  sleep 2; \
+	done
+	adb -d install -r $(PHONE_APK)
 
 ## Remove build output
 clean:

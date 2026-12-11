@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The watch's launcher icon, tools/launcher_icon.py: a map pin with a star cut out of it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12.00,23.04L5.64,13.67A7.68,7.68 0,1 1,18.36,13.67ZM12.00,4.32L13.30,7.81L17.02,7.97L14.11,10.29L15.10,13.87L12.00,11.82L8.90,13.87L9.89,10.29L6.98,7.97L10.70,7.81Z" />
+</vector>
