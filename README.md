@@ -9,14 +9,16 @@ and bakeries.
 - You choose the venue types, the minimum rating and reviews and the search radius in the companion
   phone app, which also alerts you when you pass an exceptionally rated place.
 
-Status: in development; not in the Connect IQ store. The phone app does not exist yet, so on
-a watch the face says "No data yet", and the development build can show made-up lists instead.
+Status: in development; not in the Connect IQ store. The phone app is for Android and is built from
+this repository ([Phone app](docs/phone.md)); whether a watch reaches it reliably is being tried
+(#7). Without it the face says "No data yet".
 
 ## Build
 
 ```sh
 make build      # FoodieTimeDev.prg, the development build, for the epix Pro (Gen 2) 47 mm
 make sideload   # build for the watch connected by USB and copy it over
+make phone-install  # build the Android app and install it on the phone connected by USB
 make help       # every target and variable
 ```
 
@@ -24,6 +26,7 @@ What these need is in [Development](docs/development.md).
 
 ## More
 
+- [Phone app](docs/phone.md): install it, its settings, Google's key, and what it does with your position.
 - [Devices](docs/devices.md): the supported watches, and why these.
 - [Fonts](docs/fonts.md): the typeface, its licence and its size on each screen.
 - [Graphics](docs/graphics.md): the launcher icon.

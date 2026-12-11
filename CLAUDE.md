@@ -12,8 +12,8 @@ Lite and Premium; the work is tracked in its issues, on the *Foodie Time* board 
 
 ## Order of work
 
-1. **Ask the owner the open questions in DESIGN.md §14 marked "needed before"** (phone platform,
-   personal or store, glance or buzz). Do not guess them.
+1. **The owner's answers** (2026-12-11): the phone is Android; the app is for the owner's own use for now,
+   and the store is to be seen. Glance or buzz is open, and nothing waits on it.
 2. **Spikes before the build**, each a `[SPIKE]` issue whose outcome is a note in `design/`:
    - Transport (DESIGN.md §4): A push, B pull from `127.0.0.1` on the phone, C pull from a backend.
      On the owner's watch and phone, not only in the simulator.
@@ -23,7 +23,9 @@ Lite and Premium; the work is tracked in its issues, on the *Foodie Time* board 
    - The ratings provider's current terms (storage, attribution) and price per query.
 3. The face is built ahead of both (owner, 2026-12-10: "note questions, do not stop"), on choices the
    owner has yet to confirm: they are in #11, and so are the questions.
-4. The phone app is a separate deliverable. Its platform and repository wait for the spikes.
+4. The phone app is for Android (owner, 2026-12-11) and is in `phone/` (`docs/phone.md`): the rules in
+   `phone/core`, pure Kotlin with tests beside them, Android around them in `phone/app`. Both ends of the
+   payload change in one PR.
 
 ## Seeing it without a phone
 

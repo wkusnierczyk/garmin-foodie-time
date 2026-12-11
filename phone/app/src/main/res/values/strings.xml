@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Foodie Time</string>
+
+    <string name="channel_follow">Serving the watch</string>
+    <string name="channel_alerts">Top places nearby</string>
+    <string name="following">Following your position for the watch</string>
+    <string name="stop">Stop</string>
+    <string name="stopped">The watch is not getting new places</string>
+    <string name="stopped_tap">Tap to start again</string>
+    <string name="alert_title">★ %1$s %2$s</string>
+    <string name="alert_text">%1$s, %2$s %3$s</string>
+    <plurals name="alert_more">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+
+    <string name="follow">Follow me</string>
+    <string name="follow_off">Off. The watch gets no list.</string>
+    <string name="follow_waiting">Waiting for a position…</string>
+    <string name="follow_position">Position %1$s, within %2$d m</string>
+    <string name="location_off">Location is switched off on this phone.</string>
+    <string name="needs_location">Foodie Time needs your precise location to say what is near.</string>
+    <string name="open_settings">Open the app\'s permissions</string>
+    <string name="port_taken">Another app uses port %1$d, so the watch cannot be answered: %2$s</string>
+    <string name="watch_never">The watch has not asked for the list yet.</string>
+    <string name="watch_asked">The watch asked %1$s. Requests: %2$d, longest gap %3$d min.</string>
+    <string name="google_used">Questions to Google this month: %1$d of %2$d.</string>
+
+    <string name="now">just now</string>
+    <string name="minutes_ago">%1$d min ago</string>
+    <string name="hours_ago">%1$d h ago</string>
+
+    <string name="nearby">Near you</string>
+    <string name="nearby_none">No matches within %1$s.</string>
+    <string name="nearby_waiting">No places yet.</string>
+    <plurals name="nearby_more">
+        <item quantity="one">+%1$d more</item>
+        <item quantity="other">+%1$d more</item>
+    </plurals>
+    <plurals name="venue_detail">
+        <item quantity="one">%1$s · %2$s %3$s · %4$d review</item>
+        <item quantity="other">%1$s · %2$s %3$s · %4$d reviews</item>
+    </plurals>
+    <string name="source_made_up">These places are made up.</string>
+    <string name="source_google" translatable="false">Google Maps</string>
+
+    <string name="which">What counts</string>
+    <string name="restaurant">Restaurant</string>
+    <string name="cafe">Café</string>
+    <string name="bar">Bar</string>
+    <string name="bakery">Bakery</string>
+    <string name="min_rating">Rated ★ %1$s or more</string>
+    <string name="min_reviews">At least this many reviews</string>
+    <string name="any">Any</string>
+    <string name="radius">Within %1$s</string>
+    <string name="rank_by">Best first by</string>
+    <string name="balanced">Balance</string>
+    <string name="best_rated">Rating</string>
+    <string name="nearest">Distance</string>
+
+    <string name="alerts">Buzz near a top place</string>
+    <string name="alerts_note">Garmin Connect sends it to the watch, if this app is on in its notification settings.</string>
+    <string name="alert_rating">Rated ★ %1$s or more</string>
+    <string name="alert_distance">Within %1$d m</string>
+
+    <string name="source">Where places come from</string>
+    <string name="use_made_up">Made-up places, to try the watch</string>
+    <string name="use_google">Google, with your own key</string>
+    <string name="key">Google Places API key</string>
+    <string name="key_saved">A key is saved on this phone.</string>
+    <string name="key_note">Kept on this phone and sent only to Google. Questions a month, at most: %1$d.</string>
+    <string name="save">Save</string>
+</resources>

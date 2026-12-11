@@ -35,6 +35,9 @@ make run                         # then Simulation > Background Scheduled Event 
 Turn off *Settings > Use Device HTTPS Requirements* in the simulator first. With it on, the request
 reaches the server and the face still gets -1001, *a secure connection is required*.
 
+`make phone-test` covers the phone app, and `./gradlew :core:serve` in `phone/` is the app's own server and
+list instead of the Python one.
+
 ## The development build
 
 `make build` and `make sideload` make it without an `EDITION`. It is the same face, installed beside the
@@ -84,6 +87,7 @@ is not its own.
 | `fonts/` | the typeface and the font tools' configuration |
 | `resources/`, `resources-round-*/` | strings, properties, drawables, and the fonts for each screen |
 | `resources-icon-*/` | the launcher icon at each size ([Graphics](graphics.md)) |
+| `phone/` | the Android app ([Phone app](phone.md)): the rules in `core/`, with their tests, and Android around them in `app/` |
 | `tools/` | the checks and generators `make` runs |
 
 ## Seeing it
